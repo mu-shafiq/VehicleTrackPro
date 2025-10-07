@@ -41,7 +41,7 @@ export default function TrackingContainer({ MapContent }: TrackingContainerProps
   useEffect(() => {
     setVehicles(fetchedVehicles);
     setLoading(vehiclesLoading);
-  }, [fetchedVehicles, vehiclesLoading, setVehicles, setLoading]);
+  }, [fetchedVehicles, vehiclesLoading]);
 
 
   const getStatusVariant = (status: Vehicle['status']) => {
