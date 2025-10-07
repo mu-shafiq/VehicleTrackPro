@@ -127,7 +127,7 @@ export default function DashboardPage() {
                         {alert.driverId}
                       </div>
                     </TableCell>
-                    <TableCell className="hidden sm:table-cell">{alert.timestamp}</TableCell>
+                    <TableCell className="hidden sm:table-cell">{new Date(alert.timestamp).toLocaleTimeString()}</TableCell>
                     <TableCell>
                       <Badge
                         variant={

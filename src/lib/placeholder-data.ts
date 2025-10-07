@@ -85,9 +85,9 @@ export const vehicles: Vehicle[] = [
 ];
 
 export const emergencyAlerts: EmergencyAlert[] = [
-  { id: "ALT001", vehicleId: "VH003", driverId: "DRV003", timestamp: "2024-05-21 14:35", location: { lat: 40.7128, lng: -74.0060 }, details: "Vehicle collision reported on Brooklyn Bridge. Driver unresponsive.", status: "New", priority: "high" },
-  { id: "ALT002", vehicleId: "VH001", driverId: "DRV001", timestamp: "2024-05-21 14:30", location: { lat: 34.0522, lng: -118.2437 }, details: "Driver reports sudden engine failure on I-5. Vehicle is stopped in the right lane.", status: "New", priority: "medium" },
-  { id: "ALT003", vehicleId: "VH004", driverId: "DRV004", timestamp: "2024-05-21 14:20", location: { lat: 41.8781, lng: -87.6298 }, details: "Geofence breached: Vehicle has entered a restricted industrial zone.", status: "Resolved", priority: "low" },
+  { id: "ALT001", vehicleId: "VH003", driverId: "DRV003", timestamp: "2024-05-21T14:35:00Z", location: { lat: 40.7128, lng: -74.0060 }, details: "Vehicle collision reported on Brooklyn Bridge. Driver unresponsive.", status: "New", priority: "high" },
+  { id: "ALT002", vehicleId: "VH001", driverId: "DRV001", timestamp: "2024-05-21T14:30:00Z", location: { lat: 34.0522, lng: -118.2437 }, details: "Driver reports sudden engine failure on I-5. Vehicle is stopped in the right lane.", status: "New", priority: "medium" },
+  { id: "ALT003", vehicleId: "VH004", driverId: "DRV004", timestamp: "2024-05-21T14:20:00Z", location: { lat: 41.8781, lng: -87.6298 }, details: "Geofence breached: Vehicle has entered a restricted industrial zone.", status: "Resolved", priority: "low", analysis: { priority: 'low', suggestedActions: 'Contact driver to confirm status and reason for entering the zone. No immediate dispatch needed.', reasoning: 'Geofence breach is a low-priority event unless other factors suggest a security risk.' } },
 ];
 
 export const reports: Report[] = [

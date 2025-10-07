@@ -20,7 +20,7 @@ import { Badge } from "../ui/badge";
 
 type EmergencyAlertAnalyzerProps = {
   alert: EmergencyAlert;
-  onAnalysisComplete: (alertId: string, analysis: any) => void;
+  onAnalysisComplete: (alertId: string, analysis: NonNullable<EmergencyAlert['analysis']>) => void;
 };
 
 export function EmergencyAlertAnalyzer({
@@ -29,7 +29,7 @@ export function EmergencyAlertAnalyzer({
 }: EmergencyAlertAnalyzerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [analysisResult, setAnalysisResult] = useState<any>(null);
+  const [analysisResult, setAnalysisResult] = useState<EmergencyAlert['analysis']>(null);
   const { toast } = useToast();
 
   const onAnalyze = async () => {
@@ -42,7 +42,9 @@ export function EmergencyAlertAnalyzer({
         driverId: alert.driverId,
       });
       setAnalysisResult(result);
-      onAnalysisComplete(alert.id, result);
+      if (result) {
+        onAnalysisComplete(alert.id, result);
+      }
     } catch (error) {
       console.error("Analysis failed:", error);
       toast({

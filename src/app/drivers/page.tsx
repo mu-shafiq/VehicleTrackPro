@@ -33,6 +33,9 @@ import {
 import type { Driver } from "@/lib/types";
 
 export default function DriversPage() {
+  const onlineDrivers = drivers.filter((d) => d.activeVehicleId);
+  const offlineDrivers = drivers.filter((d) => !d.activeVehicleId);
+  
   return (
     <div className="flex flex-col gap-8">
       <section>
@@ -59,10 +62,10 @@ export default function DriversPage() {
           <DriverTable drivers={drivers} />
         </TabsContent>
         <TabsContent value="online">
-          <DriverTable drivers={drivers.filter((d) => d.status === "Online")} />
+          <DriverTable drivers={onlineDrivers} />
         </TabsContent>
         <TabsContent value="offline">
-          <DriverTable drivers={drivers.filter((d) => d.status === "Offline")} />
+          <DriverTable drivers={offlineDrivers} />
         </TabsContent>
       </Tabs>
     </div>
@@ -109,10 +112,10 @@ function DriverTable({ drivers }: { drivers: Driver[] }) {
                 </TableCell>
                 <TableCell>
                   <Badge
-                    variant={driver.status === "Online" ? "default" : "secondary"}
-                    className={driver.status === 'Online' ? 'bg-green-500/20 text-green-700 dark:bg-green-500/10 dark:text-green-400 border-green-500/20' : ''}
+                    variant={driver.activeVehicleId ? "default" : "secondary"}
+                    className={driver.activeVehicleId ? 'bg-green-500/20 text-green-700 dark:bg-green-500/10 dark:text-green-400 border-green-500/20' : ''}
                   >
-                    {driver.status}
+                    {driver.activeVehicleId ? 'Online' : 'Offline'}
                   </Badge>
                 </TableCell>
                 <TableCell className="hidden md:table-cell">

@@ -114,7 +114,7 @@ function VehicleTable({ vehicles }: { vehicles: Vehicle[] }) {
                   </Badge>
                 </TableCell>
                 <TableCell className="hidden md:table-cell">
-                  {vehicle.driverId}
+                  {vehicle.driverId || "Unassigned"}
                 </TableCell>
                 <TableCell className="hidden lg:table-cell font-code">
                   {vehicle.plateNumber}

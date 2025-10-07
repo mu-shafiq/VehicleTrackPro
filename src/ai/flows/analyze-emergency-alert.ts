@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -27,7 +28,7 @@ const EmergencyAlertOutputSchema = z.object({
     .describe('The priority of the emergency alert, based on the severity of the situation.'),
   suggestedActions: z
     .string()
-    .describe('Suggested actions for the dispatcher to take, based on the alert details.'),
+    .describe('Suggested actions for the dispatcher to take, based on the alert details. This should be a concise, actionable list.'),
   reasoning: z.string().describe('The reasoning behind the assigned priority and suggested actions.'),
 });
 export type EmergencyAlertOutput = z.infer<typeof EmergencyAlertOutputSchema>;
@@ -45,13 +46,14 @@ const analyzeEmergencyAlertPrompt = ai.definePrompt({
   prompt: `You are an expert emergency dispatcher analyzing emergency alerts from vehicles and drivers.
 
   Based on the alert details, vehicle ID, and driver ID, determine the priority of the alert (high, medium, or low) and suggest appropriate actions for the dispatcher to take.
+  Your suggested actions should be clear and concise.
   Explain your reasoning for the assigned priority and suggested actions.
 
   Alert Details: {{{alertDetails}}}
   Vehicle ID: {{{vehicleId}}}
   Driver ID: {{{driverId}}}
 
-  Consider factors such as the severity of the situation, the location of the vehicle, and the driver's profile when determining the priority and suggesting actions.
+  Consider factors such as the severity of the situation (e.g., collision, medical emergency, mechanical failure), the location of the vehicle (e.g., highway, remote area), and the driver's state (e.g., unresponsive) when determining the priority and suggesting actions.
   Return the output in JSON format.
   `,
 });

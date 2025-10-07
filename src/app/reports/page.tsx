@@ -45,13 +45,13 @@ export default function ReportsPage() {
                   <TableCell>
                     <div className="flex items-center gap-3">
                       <FileText className="h-5 w-5 text-muted-foreground"/>
-                      <span className="font-medium">{report.title}</span>
+                      <span className="font-medium">{report.id}</span>
                     </div>
                   </TableCell>
                   <TableCell className="hidden sm:table-cell">
                     <Badge variant="outline">{report.type}</Badge>
                   </TableCell>
-                  <TableCell className="hidden md:table-cell">{report.generatedAt}</TableCell>
+                  <TableCell className="hidden md:table-cell">{new Date(report.generatedAt).toLocaleDateString()}</TableCell>
                   <TableCell className="text-right">
                     <Button variant="outline" size="sm">
                       <Download className="mr-2 h-4 w-4" />

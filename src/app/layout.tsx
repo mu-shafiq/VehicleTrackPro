@@ -2,6 +2,10 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { DashboardShell } from '@/components/dashboard-shell';
 import { Toaster } from '@/components/ui/toaster';
+import {
+  initializeFirebase,
+  FirebaseClientProvider,
+} from '@/firebase';
 
 export const metadata: Metadata = {
   title: 'VehicleTrack Pro',
@@ -13,6 +17,7 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { firebaseApp, firestore, auth } = initializeFirebase();
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -24,8 +29,14 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased">
-        <DashboardShell>{children}</DashboardShell>
-        <Toaster />
+        <FirebaseClientProvider
+            firebaseApp={firebaseApp}
+            firestore={firestore}
+            auth={auth}
+          >
+          <DashboardShell>{children}</DashboardShell>
+          <Toaster />
+        </FirebaseClientProvider>
       </body>
     </html>
   );

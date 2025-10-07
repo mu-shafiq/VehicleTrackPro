@@ -9,9 +9,34 @@ import { Button } from "@/components/ui/button";
 import { emergencyAlerts as initialAlerts } from "@/lib/placeholder-data";
 import { EmergencyAlertAnalyzer } from "@/components/gen-ai/emergency-alert-analyzer";
 import type { EmergencyAlert } from "@/lib/types";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 export default function EmergencyPage() {
   const [alerts, setAlerts] = useState<EmergencyAlert[]>(initialAlerts);
+  
+  const handleCreateAlert = () => {
+    const newAlert: EmergencyAlert = {
+      id: `ALT${(alerts.length + 1).toString().padStart(3, '0')}`,
+      vehicleId: 'VH-MANUAL',
+      driverId: 'DISPATCH',
+      timestamp: new Date().toISOString(),
+      location: { lat: 0, lng: 0 },
+      details: 'Manual alert triggered by dispatcher.',
+      status: 'New',
+      priority: 'high',
+    };
+    setAlerts(prevAlerts => [newAlert, ...prevAlerts]);
+  };
 
   const handleAnalysisComplete = (alertId: string, analysis: EmergencyAlert['analysis']) => {
     setAlerts(prevAlerts => 
@@ -32,13 +57,32 @@ export default function EmergencyPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <section>
-        <h1 className="text-3xl font-bold font-headline tracking-tight">
-          Emergency Alerts Center
-        </h1>
-        <p className="text-muted-foreground">
-          Monitor and respond to critical vehicle alerts.
-        </p>
+      <section className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold font-headline tracking-tight">
+            Emergency Alerts Center
+          </h1>
+          <p className="text-muted-foreground">
+            Monitor and respond to critical vehicle alerts.
+          </p>
+        </div>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button variant="destructive">Manual Alert</Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Are you sure you want to trigger a manual alert?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This action will create a new high-priority emergency alert and should only be used in a real emergency.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={handleCreateAlert}>Confirm</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </section>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -51,7 +95,7 @@ export default function EmergencyPage() {
                         <span>{alert.vehicleId}</span>
                         <Badge variant={getPriorityVariant(alert.priority)} className={alert.priority === 'medium' ? 'bg-accent text-accent-foreground' : ''}>{alert.priority}</Badge>
                     </CardTitle>
-                    <CardDescription>{alert.timestamp} - {alert.location.lat.toFixed(4)}°, {alert.location.lng.toFixed(4)}°</CardDescription>
+                    <CardDescription>{new Date(alert.timestamp).toLocaleString()} - {alert.location.lat.toFixed(4)}°, {alert.location.lng.toFixed(4)}°</CardDescription>
                   </div>
                    <Badge variant="outline">{alert.status}</Badge>
               </div>
