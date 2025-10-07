@@ -150,8 +150,8 @@ export const emergencyAlerts: EmergencyAlert[] = [
 
 export const reports: Report[] = [
     { id: "REP001", title: "Q1 Vehicle Usage Summary", generatedAt: "2024-04-01", type: "Usage", generatedBy: "USR001", filters: {}, dataSummary: {}, fileUrl: "#" },
-    { id: "REP002", title: "March Location History - VH001", generatedAt: "2024-04-01", type: "History", generatedBy: "USR001", filters: {}, dataSummary: {}, fileUrl: "#" },
-    { id: "REP003", title: "Q1 Driver Activity Report", generatedAt: "2024-04-02", type: "Activity", generatedBy: "USR002", filters: {}, dataSummary: {}, fileUrl: "#" },
+    { id: "REP002", title: "March Driver Activity", generatedAt: "2024-04-01", type: "Activity", generatedBy: "USR001", filters: {}, dataSummary: {}, fileUrl: "#" },
+    { id: "REP003", title: "Q1 Emergency Alerts", generatedAt: "2024-04-02", type: "Alerts", generatedBy: "USR002", filters: {}, dataSummary: {}, fileUrl: "#" },
 ];
 
 export const summaryStats = {
