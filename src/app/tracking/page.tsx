@@ -1,6 +1,6 @@
+
 'use client';
 
-import 'leaflet/dist/leaflet.css';
 import { useMemo, useState } from 'react';
 import { useFirestore, useCollection } from '@/firebase';
 import { collection } from 'firebase/firestore';
@@ -9,7 +9,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { MapWrapper } from '@/components/map-wrapper';
+import Image from 'next/image';
+import { placeholderImages } from '@/lib/placeholder-data';
 
 export default function TrackingPage() {
   const db = useFirestore();
@@ -89,7 +90,7 @@ export default function TrackingPage() {
           </CardContent>
         </Card>
         <div className="col-span-1 lg:col-span-2 relative overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm">
-           <MapWrapper vehicles={vehicles} selectedVehicle={selectedVehicle} />
+           <Image src={placeholderImages.map} alt="Map of vehicles" fill style={{ objectFit: 'cover' }} data-ai-hint="map" />
         </div>
       </div>
     </div>
