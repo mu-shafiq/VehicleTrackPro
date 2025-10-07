@@ -32,8 +32,7 @@ import {
 import { Pie, PieChart, Cell } from 'recharts';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { useFirestore, useCollection } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { vehicles, drivers, emergencyAlerts } from '@/lib/placeholder-data';
 import type { Vehicle, Driver, EmergencyAlert } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -44,20 +43,7 @@ const pieChartConfig = {
 } satisfies ChartConfig
 
 export default function DashboardPage() {
-  const db = useFirestore();
-
-  const vehiclesCollection = useMemo(() => db ? collection(db, 'vehicles') : null, [db]);
-  const driversCollection = useMemo(() => db ? collection(db, 'drivers') : null, [db]);
-  const alertsCollection = useMemo(() => db ? collection(db, 'emergencyAlerts') : null, [db]);
-  
-  const { data: vehicles, loading: vehiclesLoading } = useCollection<Vehicle>(vehiclesCollection);
-  const { data: drivers, loading: driversLoading } = useCollection<Driver>(driversCollection);
-  const { data: alerts, loading: alertsLoading } = useCollection<EmergencyAlert>(alertsCollection);
-
   const summaryStats = useMemo(() => {
-    if (vehiclesLoading || driversLoading || alertsLoading) {
-      return { totalVehicles: 0, driversOnline: 0, driversOnlinePercentage: 0, activeAlerts: 0, fleetActivityPercentage: 0 };
-    }
     const onlineDriversCount = drivers.filter(d => d.status === 'Online').length;
     const movingVehiclesCount = vehicles.filter(v => v.status === 'Moving').length;
 
@@ -65,16 +51,16 @@ export default function DashboardPage() {
       totalVehicles: vehicles.length,
       driversOnline: onlineDriversCount,
       driversOnlinePercentage: drivers.length > 0 ? Math.round((onlineDriversCount / drivers.length) * 100) : 0,
-      activeAlerts: alerts.filter(a => a.status !== 'Resolved').length,
+      activeAlerts: emergencyAlerts.filter(a => a.status !== 'Resolved').length,
       fleetActivityPercentage: vehicles.length > 0 ? Math.round((movingVehiclesCount / vehicles.length) * 100) : 0
     };
-  }, [vehicles, drivers, alerts, vehiclesLoading, driversLoading, alertsLoading]);
+  }, []);
   
   const recentAlerts = useMemo(() => {
-    return [...alerts]
+    return [...emergencyAlerts]
       .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
       .slice(0, 5);
-  }, [alerts]);
+  }, []);
 
   const vehicleStatusData = useMemo(() => {
     return [
@@ -82,10 +68,10 @@ export default function DashboardPage() {
       { status: 'Idle', count: vehicles.filter(v => v.status === 'Idle').length, fill: 'var(--color-Idle)' },
       { status: 'Emergency', count: vehicles.filter(v => v.status === 'Emergency').length, fill: 'var(--color-Emergency)' },
     ].filter(item => item.count > 0);
-  }, [vehicles]);
+  }, []);
 
 
-  const isLoading = vehiclesLoading || driversLoading || alertsLoading;
+  const isLoading = false;
 
   return (
     <div className="flex flex-col gap-8">
