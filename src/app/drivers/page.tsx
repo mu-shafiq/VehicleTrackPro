@@ -1,3 +1,4 @@
+
 import {
   Card,
   CardContent,
@@ -29,6 +30,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
+import type { Driver } from "@/lib/types";
 
 export default function DriversPage() {
   return (
@@ -67,7 +69,7 @@ export default function DriversPage() {
   );
 }
 
-function DriverTable({ drivers }: { drivers: typeof import("@/lib/placeholder-data").drivers }) {
+function DriverTable({ drivers }: { drivers: Driver[] }) {
   return (
     <Card>
       <CardContent className="pt-6">
@@ -91,18 +93,18 @@ function DriverTable({ drivers }: { drivers: typeof import("@/lib/placeholder-da
                   <div className="flex items-center gap-3">
                     <Avatar className="h-10 w-10">
                       <AvatarImage
-                        src={driver.avatarUrl}
-                        alt={driver.name}
+                        src={driver.photoUrl}
+                        alt={driver.legalName}
                         data-ai-hint="driver avatar"
                       />
                       <AvatarFallback>
-                        {driver.name
+                        {driver.legalName
                           .split(" ")
                           .map((n) => n[0])
                           .join("")}
                       </AvatarFallback>
                     </Avatar>
-                    <div className="font-medium">{driver.name}</div>
+                    <div className="font-medium">{driver.legalName}</div>
                   </div>
                 </TableCell>
                 <TableCell>
@@ -114,7 +116,7 @@ function DriverTable({ drivers }: { drivers: typeof import("@/lib/placeholder-da
                   </Badge>
                 </TableCell>
                 <TableCell className="hidden md:table-cell">
-                  {driver.vehicleId}
+                  {driver.activeVehicleId}
                 </TableCell>
                 <TableCell>
                   <DropdownMenu>

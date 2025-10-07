@@ -1,3 +1,4 @@
+
 // Using a client component to simulate real-time updates
 "use client";
 
@@ -21,6 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { vehicles as initialVehicles, placeholderImages } from "@/lib/placeholder-data";
 import { Car, MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { Vehicle } from "@/lib/types";
 
 type VehiclePosition = {
   id: string;
@@ -91,7 +93,7 @@ export default function TrackingPage() {
                     onClick={() => setSelectedVehicle(vehicle.id)}
                     data-state={selectedVehicle === vehicle.id ? 'selected' : ''}
                   >
-                    <TableCell className="font-medium">{vehicle.name}</TableCell>
+                    <TableCell className="font-medium">{vehicle.make} {vehicle.model}</TableCell>
                     <TableCell>
                        <Badge variant={
                           vehicle.status === 'Moving' ? 'default' :
@@ -115,24 +117,28 @@ export default function TrackingPage() {
             className="object-cover"
             data-ai-hint="city map"
           />
-          {vehiclePositions.map((pos) => (
-            <div
-              key={pos.id}
-              className="absolute transform -translate-x-1/2 -translate-y-full transition-all duration-1000 ease-linear"
-              style={{ top: pos.top, left: pos.left }}
-            >
-              <div className="relative group">
-                <MapPin className={cn(
-                    "h-8 w-8 drop-shadow-lg",
-                    pos.status === 'Emergency' ? "text-destructive" : "text-primary",
-                    selectedVehicle === pos.id ? "h-10 w-10" : ""
-                )} />
-                <div className="absolute bottom-full mb-2 hidden w-max -translate-x-1/2 left-1/2 rounded-md bg-popover px-2 py-1 text-sm text-popover-foreground shadow-md group-hover:block">
-                  {initialVehicles.find(v => v.id === pos.id)?.name}
+          {vehiclePositions.map((pos) => {
+            const vehicle = initialVehicles.find(v => v.id === pos.id);
+            if (!vehicle) return null;
+            return (
+                <div
+                key={pos.id}
+                className="absolute transform -translate-x-1/2 -translate-y-full transition-all duration-1000 ease-linear"
+                style={{ top: pos.top, left: pos.left }}
+                >
+                <div className="relative group">
+                    <MapPin className={cn(
+                        "h-8 w-8 drop-shadow-lg",
+                        pos.status === 'Emergency' ? "text-destructive" : "text-primary",
+                        selectedVehicle === pos.id ? "h-10 w-10" : ""
+                    )} />
+                    <div className="absolute bottom-full mb-2 hidden w-max -translate-x-1/2 left-1/2 rounded-md bg-popover px-2 py-1 text-sm text-popover-foreground shadow-md group-hover:block">
+                    {vehicle.make} {vehicle.model}
+                    </div>
                 </div>
-              </div>
-            </div>
-          ))}
+                </div>
+            )
+          })}
         </Card>
       </div>
     </div>

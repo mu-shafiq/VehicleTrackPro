@@ -1,3 +1,4 @@
+
 import {
   Card,
   CardContent,
@@ -28,6 +29,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
+import type { Vehicle } from "@/lib/types";
 
 export default function VehiclesPage() {
   return (
@@ -70,7 +72,7 @@ export default function VehiclesPage() {
   );
 }
 
-function VehicleTable({ vehicles }: { vehicles: typeof import("@/lib/placeholder-data").vehicles }) {
+function VehicleTable({ vehicles }: { vehicles: Vehicle[] }) {
     const getBadgeVariant = (status: string) => {
         switch (status) {
             case 'Moving': return 'default';
@@ -86,7 +88,7 @@ function VehicleTable({ vehicles }: { vehicles: typeof import("@/lib/placeholder
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Vehicle Name</TableHead>
+              <TableHead>Vehicle</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="hidden md:table-cell">
                 Assigned Driver
@@ -103,7 +105,7 @@ function VehicleTable({ vehicles }: { vehicles: typeof import("@/lib/placeholder
             {vehicles.map((vehicle) => (
               <TableRow key={vehicle.id}>
                 <TableCell>
-                  <div className="font-medium">{vehicle.name}</div>
+                  <div className="font-medium">{vehicle.make} {vehicle.model}</div>
                   <div className="text-sm text-muted-foreground">{vehicle.id}</div>
                 </TableCell>
                 <TableCell>
@@ -115,7 +117,7 @@ function VehicleTable({ vehicles }: { vehicles: typeof import("@/lib/placeholder
                   {vehicle.driverId}
                 </TableCell>
                 <TableCell className="hidden lg:table-cell font-code">
-                  {vehicle.licensePlate}
+                  {vehicle.plateNumber}
                 </TableCell>
                 <TableCell>
                   <DropdownMenu>

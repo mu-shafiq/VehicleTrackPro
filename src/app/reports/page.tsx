@@ -1,3 +1,4 @@
+
 import {
   Card,
   CardContent,
@@ -50,7 +51,7 @@ export default function ReportsPage() {
                   <TableCell className="hidden sm:table-cell">
                     <Badge variant="outline">{report.type}</Badge>
                   </TableCell>
-                  <TableCell className="hidden md:table-cell">{report.date}</TableCell>
+                  <TableCell className="hidden md:table-cell">{report.generatedAt}</TableCell>
                   <TableCell className="text-right">
                     <Button variant="outline" size="sm">
                       <Download className="mr-2 h-4 w-4" />

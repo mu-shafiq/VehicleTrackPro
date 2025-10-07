@@ -1,3 +1,4 @@
+
 // Using a client component to manage state of alerts
 "use client";
 
@@ -50,7 +51,7 @@ export default function EmergencyPage() {
                         <span>{alert.vehicleId}</span>
                         <Badge variant={getPriorityVariant(alert.priority)} className={alert.priority === 'medium' ? 'bg-accent text-accent-foreground' : ''}>{alert.priority}</Badge>
                     </CardTitle>
-                    <CardDescription>{alert.timestamp} - {alert.location}</CardDescription>
+                    <CardDescription>{alert.timestamp} - {alert.location.lat.toFixed(4)}°, {alert.location.lng.toFixed(4)}°</CardDescription>
                   </div>
                    <Badge variant="outline">{alert.status}</Badge>
               </div>

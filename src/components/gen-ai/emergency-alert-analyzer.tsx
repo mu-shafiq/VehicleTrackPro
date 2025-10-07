@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -12,7 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Loader2, Sparkles, Bot } from "lucide-react";
-import type { EmergencyAlert, Driver, Vehicle } from "@/lib/types";
+import type { EmergencyAlert } from "@/lib/types";
 import { handleAnalyzeAlert } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from "../ui/badge";
@@ -88,7 +89,7 @@ export function EmergencyAlertAnalyzer({
               <span className="font-semibold text-foreground">Driver:</span> {alert.driverId}
             </p>
             <p className="text-sm text-muted-foreground">
-              <span className="font-semibold text-foreground">Location:</span> {alert.location}
+              <span className="font-semibold text-foreground">Location:</span> {alert.location.lat.toFixed(4)}°, {alert.location.lng.toFixed(4)}°
             </p>
             <p className="mt-2 text-sm">{alert.details}</p>
           </div>
