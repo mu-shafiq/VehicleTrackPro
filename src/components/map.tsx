@@ -1,11 +1,9 @@
-
 'use client'
 
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet'
+import { TileLayer, Marker, Popup, useMap } from 'react-leaflet'
 import { Vehicle } from '@/lib/types'
 import { Icon } from 'leaflet'
 import { useEffect } from 'react'
-import { cn } from '@/lib/utils'
 
 const vehicleIcon = new Icon({
   iconUrl: '/car-pin.svg',
@@ -46,17 +44,17 @@ function MapUpdater({ center }: MapUpdaterProps) {
     return null;
 }
 
-interface MapProps {
+interface MapContentProps {
     vehicles: Vehicle[];
     selectedVehicle: Vehicle | null;
     center: { lat: number; lng: number };
 }
 
 
-const Map = ({ vehicles, selectedVehicle, center }: MapProps) => {
+const MapContent = ({ vehicles, selectedVehicle, center }: MapContentProps) => {
     
   return (
-    <MapContainer center={center} zoom={13} scrollWheelZoom={true} style={{ height: '100%', width: '100%' }}>
+    <>
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
         url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
@@ -77,9 +75,8 @@ const Map = ({ vehicles, selectedVehicle, center }: MapProps) => {
         </Marker>
       ))}
       <MapUpdater center={center} />
-    </MapContainer>
+    </>
   )
 }
 
-export default Map;
-
+export default MapContent;

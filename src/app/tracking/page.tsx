@@ -1,7 +1,7 @@
 // Using a client component to allow for state and interactivity
 "use client";
 
-import { useState, useMemo, Suspense } from "react";
+import { useState, useMemo } from "react";
 import dynamic from 'next/dynamic';
 import {
   Card,
@@ -22,9 +22,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { Vehicle } from "@/lib/types";
 import { useFirestore, useCollection } from "@/firebase";
 import { collection } from "firebase/firestore";
+import { MapContainer } from 'react-leaflet';
+import 'leaflet/dist/leaflet.css';
 
-// Dynamically import the Map component to ensure it's only client-side
-const Map = dynamic(() => import('@/components/map'), { 
+// Dynamically import the MapContent component to ensure it's only client-side
+const MapContent = dynamic(() => import('@/components/map'), { 
   ssr: false,
   loading: () => <Skeleton className="w-full h-full" />
 });
@@ -50,9 +52,12 @@ export default function TrackingPage() {
       return { lat: selectedVehicle.location.lat, lng: selectedVehicle.location.lng };
     }
     if (vehicles.length > 0) {
-      return { lat: vehicles[0].location.lat, lng: vehicles[0].location.lng };
+      // Default to the average location of all vehicles if no vehicle is selected
+      const totalLat = vehicles.reduce((sum, v) => sum + v.location.lat, 0);
+      const totalLng = vehicles.reduce((sum, v) => sum + v.location.lng, 0);
+      return { lat: totalLat / vehicles.length, lng: totalLng / vehicles.length };
     }
-    return { lat: 34.0522, lng: -118.2437 }; // Default center
+    return { lat: 34.0522, lng: -118.2437 }; // Default center of LA
   }, [selectedVehicle, vehicles]);
 
   return (
@@ -109,9 +114,9 @@ export default function TrackingPage() {
         </Card>
 
         <Card className="col-span-1 lg:col-span-2 relative overflow-hidden">
-          <Suspense fallback={<Skeleton className="w-full h-full" />}>
-            <Map vehicles={vehicles} selectedVehicle={selectedVehicle} center={center} />
-          </Suspense>
+           <MapContainer center={center} zoom={12} scrollWheelZoom={true} style={{ height: '100%', width: '100%', backgroundColor: 'hsl(var(--card))' }}>
+            <MapContent vehicles={vehicles} selectedVehicle={selectedVehicle} center={center} />
+          </MapContainer>
         </Card>
       </div>
     </div>
