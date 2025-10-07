@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { addVehicle } from "@/firebase/firestore/mutations";
+import { addVehicle, updateVehicle } from "@/firebase/firestore/mutations";
 import type { Firestore } from "firebase/firestore";
 import { Calendar } from "@/components/ui/calendar"
 import {
@@ -26,6 +26,7 @@ import {
 import { cn } from "@/lib/utils"
 import { format } from "date-fns"
 import { CalendarIcon } from "lucide-react";
+import type { Vehicle } from "@/lib/types";
 
 
 const formSchema = z.object({
@@ -43,12 +44,26 @@ const formSchema = z.object({
   }),
 });
 
-export function AddVehicleForm({ db, setOpen }: { db: Firestore | null, setOpen: (open: boolean) => void }) {
+interface AddVehicleFormProps {
+  db: Firestore | null;
+  setOpen: (open: boolean) => void;
+  vehicle?: Vehicle;
+}
+
+export function AddVehicleForm({ db, setOpen, vehicle }: AddVehicleFormProps) {
   const { toast } = useToast();
+  const isEditMode = !!vehicle;
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
+    defaultValues: isEditMode ? {
+      ...vehicle,
+      year: vehicle.year,
+      insurance: {
+        ...vehicle.insurance,
+        expiresAt: new Date(vehicle.insurance.expiresAt),
+      }
+    } : {
       make: "",
       model: "",
       year: new Date().getFullYear(),
@@ -67,37 +82,48 @@ export function AddVehicleForm({ db, setOpen }: { db: Firestore | null, setOpen:
         toast({
             variant: "destructive",
             title: "Database not connected",
-            description: "Please connect to Firebase to add a vehicle.",
+            description: "Please connect to Firebase to proceed.",
         });
         return;
     }
     
-    const newVehicle = {
+    const vehicleData = {
       ...values,
       insurance: {
         ...values.insurance,
         expiresAt: values.insurance.expiresAt.toISOString(),
       },
-      // Default values for non-form fields
-      status: 'Idle',
-      location: { lat: 0, lng: 0 },
-      registrationDocs: [],
-      maintenance: [],
     };
 
     try {
-        await addVehicle(db, newVehicle);
-        toast({
-            title: "Vehicle Added",
-            description: `${newVehicle.make} ${newVehicle.model} has been successfully registered.`,
+        if (isEditMode) {
+          // This would be an update operation
+          // await updateVehicle(db, vehicle.id, vehicleData);
+           toast({
+            title: "Vehicle Updated",
+            description: `${vehicleData.make} ${vehicleData.model} has been successfully updated. (Simulated)`,
         });
+        } else {
+            const newVehicle = {
+                ...vehicleData,
+                status: 'Idle',
+                location: { lat: 0, lng: 0 },
+                registrationDocs: [],
+                maintenance: [],
+            };
+            await addVehicle(db, newVehicle);
+            toast({
+                title: "Vehicle Added",
+                description: `${newVehicle.make} ${newVehicle.model} has been successfully registered.`,
+            });
+        }
         setOpen(false);
     } catch (error) {
-        console.error("Error adding vehicle: ", error);
+        console.error("Error processing vehicle: ", error);
         toast({
             variant: "destructive",
             title: "Error",
-            description: "Could not add the vehicle. Please try again.",
+            description: "Could not process the vehicle. Please try again.",
         });
     }
   }
@@ -246,7 +272,7 @@ export function AddVehicleForm({ db, setOpen }: { db: Firestore | null, setOpen:
               )}
             />
         </div>
-        <Button type="submit" className="w-full">Add Vehicle</Button>
+        <Button type="submit" className="w-full">{isEditMode ? 'Save Changes' : 'Add Vehicle'}</Button>
       </form>
     </Form>
   );

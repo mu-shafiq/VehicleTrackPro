@@ -17,14 +17,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { MoreHorizontal } from "lucide-react";
 import {
   Tabs,
   TabsContent,
@@ -43,9 +36,10 @@ import type { Vehicle } from "@/lib/types";
 import { useFirestore } from '@/firebase';
 import { AddVehicleForm } from '@/components/add-vehicle-form';
 import { vehicles as placeholderVehicles } from '@/lib/placeholder-data';
+import { VehicleActions } from '@/components/vehicle-actions';
 
 export default function VehiclesPage() {
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const db = useFirestore();
   const [vehicles] = useState<Vehicle[]>(placeholderVehicles);
   const loading = false;
@@ -74,7 +68,7 @@ export default function VehiclesPage() {
             <TabsTrigger value="emergency">Emergency</TabsTrigger>
           </TabsList>
           <div className="ml-auto">
-             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+             <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
               <DialogTrigger asChild>
                 <Button>Add New Vehicle</Button>
               </DialogTrigger>
@@ -85,7 +79,7 @@ export default function VehiclesPage() {
                     Fill in the details below to register a new vehicle in the fleet.
                   </DialogDescription>
                 </DialogHeader>
-                <AddVehicleForm db={db} setOpen={setIsDialogOpen} />
+                <AddVehicleForm db={db} setOpen={setIsAddDialogOpen} />
               </DialogContent>
             </Dialog>
           </div>
@@ -168,19 +162,7 @@ function VehicleTable({ vehicles, loading }: { vehicles: Vehicle[]; loading: boo
                     {vehicle.plateNumber}
                   </TableCell>
                   <TableCell>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button aria-haspopup="true" size="icon" variant="ghost">
-                          <MoreHorizontal className="h-4 w-4" />
-                          <span className="sr-only">Toggle menu</span>
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem>View Details</DropdownMenuItem>
-                        <DropdownMenuItem>Edit</DropdownMenuItem>
-                        <DropdownMenuItem>Upload Documents</DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                    <VehicleActions vehicle={vehicle} />
                   </TableCell>
                 </TableRow>
               ))
@@ -191,5 +173,3 @@ function VehicleTable({ vehicles, loading }: { vehicles: Vehicle[]; loading: boo
     </Card>
   );
 }
-
-    

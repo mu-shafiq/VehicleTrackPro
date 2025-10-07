@@ -79,3 +79,25 @@ export const addVehicle = (db: Firestore, vehicleData: Omit<Vehicle, 'id' | 'cre
     errorEmitter.emit('permission-error', permissionError);
   });
 };
+
+/**
+ * Updates an existing vehicle in the 'vehicles' collection.
+ *
+ * @param db - The Firestore instance.
+ * @param vehicleId - The ID of the vehicle to update.
+ * @param vehicleData - The data to update.
+ */
+export const updateVehicle = (db: Firestore, vehicleId: string, vehicleData: Partial<Omit<Vehicle, 'id' | 'createdAt'>>) => {
+    if (!db) {
+        throw new Error('Firestore database instance is not available.');
+    }
+    const vehicleRef = doc(db, 'vehicles', vehicleId);
+    updateDoc(vehicleRef, vehicleData).catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: vehicleRef.path,
+            operation: 'update',
+            requestResourceData: vehicleData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    });
+};
