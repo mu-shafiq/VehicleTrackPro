@@ -1,4 +1,6 @@
 
+'use client';
+
 import {
   Card,
   CardContent,
@@ -16,14 +18,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { drivers } from "@/lib/placeholder-data";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { MoreHorizontal } from "lucide-react";
 import {
   Tabs,
   TabsContent,
@@ -31,10 +26,14 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs";
 import type { Driver } from "@/lib/types";
+import { useState }from "react";
+import { DriverActions } from "@/components/driver-actions";
+
 
 export default function DriversPage() {
-  const onlineDrivers = drivers.filter((d) => d.activeVehicleId);
-  const offlineDrivers = drivers.filter((d) => !d.activeVehicleId);
+  const [allDrivers] = useState<Driver[]>(drivers);
+  const onlineDrivers = allDrivers.filter((d) => d.status === 'Online');
+  const offlineDrivers = allDrivers.filter((d) => d.status === 'Offline');
   
   return (
     <div className="flex flex-col gap-8">
@@ -59,7 +58,7 @@ export default function DriversPage() {
           </div>
         </div>
         <TabsContent value="all">
-          <DriverTable drivers={drivers} />
+          <DriverTable drivers={allDrivers} />
         </TabsContent>
         <TabsContent value="online">
           <DriverTable drivers={onlineDrivers} />
@@ -112,29 +111,17 @@ function DriverTable({ drivers }: { drivers: Driver[] }) {
                 </TableCell>
                 <TableCell>
                   <Badge
-                    variant={driver.activeVehicleId ? "default" : "secondary"}
-                    className={driver.activeVehicleId ? 'bg-green-500/20 text-green-700 dark:bg-green-500/10 dark:text-green-400 border-green-500/20' : ''}
+                    variant={driver.status === 'Online' ? "default" : "secondary"}
+                    className={driver.status === 'Online' ? 'bg-green-500/20 text-green-700 dark:bg-green-500/10 dark:text-green-400 border-green-500/20' : ''}
                   >
-                    {driver.activeVehicleId ? 'Online' : 'Offline'}
+                    {driver.status}
                   </Badge>
                 </TableCell>
                 <TableCell className="hidden md:table-cell">
-                  {driver.activeVehicleId}
+                  {driver.activeVehicleId || 'N/A'}
                 </TableCell>
                 <TableCell>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button aria-haspopup="true" size="icon" variant="ghost">
-                        <MoreHorizontal className="h-4 w-4" />
-                        <span className="sr-only">Toggle menu</span>
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem>View Profile</DropdownMenuItem>
-                      <DropdownMenuItem>Edit</DropdownMenuItem>
-                      <DropdownMenuItem>Message</DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  <DriverActions driver={driver} />
                 </TableCell>
               </TableRow>
             ))}
