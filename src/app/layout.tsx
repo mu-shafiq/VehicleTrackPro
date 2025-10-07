@@ -1,19 +1,23 @@
-import type { Metadata } from 'next';
+
+'use client';
+
 import './globals.css';
 import { DashboardShell } from '@/components/dashboard-shell';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
-
-export const metadata: Metadata = {
-  title: 'VehicleTrack Pro',
-  description: 'Vehicle Registration & Tracking App',
-};
+import { LanguageProvider } from '@/context/language-context';
+import { useEffect } from 'react';
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Add a useEffect to set the default lang attribute on the HTML element
+  useEffect(() => {
+    document.documentElement.lang = 'en';
+  }, []);
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -25,10 +29,12 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased">
-        <FirebaseClientProvider>
-          <DashboardShell>{children}</DashboardShell>
-          <Toaster />
-        </FirebaseClientProvider>
+        <LanguageProvider>
+          <FirebaseClientProvider>
+            <DashboardShell>{children}</DashboardShell>
+            <Toaster />
+          </FirebaseClientProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

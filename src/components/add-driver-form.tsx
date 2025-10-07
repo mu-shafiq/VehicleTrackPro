@@ -16,17 +16,19 @@ import {
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import type { Driver } from "@/lib/types";
+import { useTranslation } from "@/hooks/use-translation";
+import { useMemo } from "react";
 
-const formSchema = z.object({
-  legalName: z.string().min(2, "Name is required."),
+const getFormSchema = (t: (key: string) => string) => z.object({
+  legalName: z.string().min(2, t('addDriver.validation.nameRequired')),
   contact: z.object({
-      email: z.string().email("Invalid email address."),
-      phone: z.string().min(10, "Phone number is required."),
+      email: z.string().email(t('addDriver.validation.emailInvalid')),
+      phone: z.string().min(10, t('addDriver.validation.phoneRequired')),
   }),
   sector: z.string().optional(),
 });
 
-type FormValues = z.infer<typeof formSchema>;
+type FormValues = z.infer<ReturnType<typeof getFormSchema>>;
 
 interface AddDriverFormProps {
   setOpen: (open: boolean) => void;
@@ -34,7 +36,10 @@ interface AddDriverFormProps {
 }
 
 export function AddDriverForm({ setOpen, onDriverAdded }: AddDriverFormProps) {
+  const { t } = useTranslation();
   const { toast } = useToast();
+
+  const formSchema = useMemo(() => getFormSchema(t), [t]);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -52,16 +57,16 @@ export function AddDriverForm({ setOpen, onDriverAdded }: AddDriverFormProps) {
     try {
       onDriverAdded(values);
       toast({
-        title: "Driver Added",
-        description: `${values.legalName} has been successfully registered.`,
+        title: t('addDriver.toast.title'),
+        description: t('addDriver.toast.description', { name: values.legalName }),
       });
       setOpen(false);
     } catch (error) {
       console.error("Error adding driver: ", error);
       toast({
         variant: "destructive",
-        title: "Error",
-        description: "Could not add the driver. Please try again.",
+        title: t('errors.title'),
+        description: t('errors.addDriver'),
       });
     }
   }
@@ -74,9 +79,9 @@ export function AddDriverForm({ setOpen, onDriverAdded }: AddDriverFormProps) {
           name="legalName"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Full Name</FormLabel>
+              <FormLabel>{t('addDriver.form.fullName.label')}</FormLabel>
               <FormControl>
-                <Input placeholder="e.g. John Doe" {...field} />
+                <Input placeholder={t('addDriver.form.fullName.placeholder')} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -88,9 +93,9 @@ export function AddDriverForm({ setOpen, onDriverAdded }: AddDriverFormProps) {
                 name="contact.email"
                 render={({ field }) => (
                 <FormItem>
-                    <FormLabel>Email Address</FormLabel>
+                    <FormLabel>{t('addDriver.form.email.label')}</FormLabel>
                     <FormControl>
-                    <Input type="email" placeholder="e.g. john.doe@example.com" {...field} />
+                    <Input type="email" placeholder={t('addDriver.form.email.placeholder')} {...field} />
                     </FormControl>
                     <FormMessage />
                 </FormItem>
@@ -101,9 +106,9 @@ export function AddDriverForm({ setOpen, onDriverAdded }: AddDriverFormProps) {
                 name="contact.phone"
                 render={({ field }) => (
                 <FormItem>
-                    <FormLabel>Phone Number</FormLabel>
+                    <FormLabel>{t('addDriver.form.phone.label')}</FormLabel>
                     <FormControl>
-                    <Input type="tel" placeholder="e.g. (123) 456-7890" {...field} />
+                    <Input type="tel" placeholder={t('addDriver.form.phone.placeholder')} {...field} />
                     </FormControl>
                     <FormMessage />
                 </FormItem>
@@ -115,16 +120,16 @@ export function AddDriverForm({ setOpen, onDriverAdded }: AddDriverFormProps) {
             name="sector"
             render={({ field }) => (
             <FormItem>
-                <FormLabel>Sector (Optional)</FormLabel>
+                <FormLabel>{t('addDriver.form.sector.label')}</FormLabel>
                 <FormControl>
-                <Input placeholder="e.g. North-East" {...field} />
+                <Input placeholder={t('addDriver.form.sector.placeholder')} {...field} />
                 </FormControl>
                 <FormMessage />
             </FormItem>
             )}
         />
         
-        <Button type="submit" className="w-full">Add Driver</Button>
+        <Button type="submit" className="w-full">{t('addDriver.form.submit')}</Button>
       </form>
     </Form>
   );

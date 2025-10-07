@@ -1,3 +1,4 @@
+
 import * as React from "react";
 import { Check, Globe } from "lucide-react";
 
@@ -9,15 +10,17 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useLanguage } from "@/context/language-context";
 
 const languages = [
   { value: "en", label: "English" },
   { value: "ar", label: "العربية (Arabic)" },
   { value: "fr", label: "Français (French)" },
+  { value: "es", label: "Español (Spanish)" },
 ];
 
 export function LanguageSwitcher() {
-  const [selectedLanguage, setSelectedLanguage] = React.useState("en");
+  const { language, setLanguage } = useLanguage();
 
   return (
     <DropdownMenu>
@@ -31,12 +34,12 @@ export function LanguageSwitcher() {
         {languages.map((lang) => (
           <DropdownMenuItem
             key={lang.value}
-            onClick={() => setSelectedLanguage(lang.value)}
+            onClick={() => setLanguage(lang.value as 'en' | 'es' | 'fr' | 'ar')}
           >
             <Check
               className={cn(
                 "mr-2 h-4 w-4",
-                selectedLanguage === lang.value ? "opacity-100" : "opacity-0"
+                language === lang.value ? "opacity-100" : "opacity-0"
               )}
             />
             {lang.label}

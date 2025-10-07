@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -28,20 +27,25 @@ import { type AddEmergencyAlert } from "@/lib/types";
 import { addEmergencyAlert } from "@/firebase/firestore/mutations";
 import { useToast } from "@/hooks/use-toast";
 import { serverTimestamp } from "firebase/firestore";
+import { useTranslation } from "@/hooks/use-translation";
+import { useMemo } from "react";
 
-const formSchema = z.object({
-  vehicleId: z.string().min(1, "Vehicle is required."),
-  driverId: z.string().min(1, "Driver is required."),
+const getFormSchema = (t: (key: string) => string) => z.object({
+  vehicleId: z.string().min(1, t('addEmergencyAlert.validation.vehicleRequired')),
+  driverId: z.string().min(1, t('addEmergencyAlert.validation.driverRequired')),
   location: z.object({
     lat: z.coerce.number().min(-90).max(90),
     lng: z.coerce.number().min(-180).max(180),
   }),
-  details: z.string().min(10, "Details must be at least 10 characters."),
+  details: z.string().min(10, t('addEmergencyAlert.validation.detailsMin')),
   priority: z.enum(["low", "medium", "high"]),
 });
 
 export function AddEmergencyAlertForm({ db, setOpen }: { db: any, setOpen: (open: boolean) => void }) {
+  const { t } = useTranslation();
   const { toast } = useToast();
+
+  const formSchema = useMemo(() => getFormSchema(t), [t]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -58,8 +62,8 @@ export function AddEmergencyAlertForm({ db, setOpen }: { db: any, setOpen: (open
     if (!db) {
         toast({
             variant: "destructive",
-            title: "Database not connected",
-            description: "Please connect to Firebase to submit an alert.",
+            title: t('errors.dbNotConnected.title'),
+            description: t('errors.dbNotConnected.description'),
         });
         return;
     }
@@ -74,16 +78,16 @@ export function AddEmergencyAlertForm({ db, setOpen }: { db: any, setOpen: (open
     try {
         await addEmergencyAlert(db, newAlert);
         toast({
-            title: "Emergency Alert Added",
-            description: "The new emergency alert has been successfully logged.",
+            title: t('addEmergencyAlert.toast.title'),
+            description: t('addEmergencyAlert.toast.description'),
         });
         setOpen(false);
     } catch (error) {
         console.error("Error adding alert: ", error);
         toast({
             variant: "destructive",
-            title: "Error",
-            description: "Could not add the emergency alert. Please try again.",
+            title: t('errors.title'),
+            description: t('errors.addAlert'),
         });
     }
   }
@@ -96,11 +100,11 @@ export function AddEmergencyAlertForm({ db, setOpen }: { db: any, setOpen: (open
           name="vehicleId"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Vehicle</FormLabel>
+              <FormLabel>{t('addEmergencyAlert.form.vehicle.label')}</FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select a vehicle" />
+                    <SelectValue placeholder={t('addEmergencyAlert.form.vehicle.placeholder')} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
@@ -120,11 +124,11 @@ export function AddEmergencyAlertForm({ db, setOpen }: { db: any, setOpen: (open
           name="driverId"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Driver</FormLabel>
+              <FormLabel>{t('addEmergencyAlert.form.driver.label')}</FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select a driver" />
+                    <SelectValue placeholder={t('addEmergencyAlert.form.driver.placeholder')} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
@@ -145,9 +149,9 @@ export function AddEmergencyAlertForm({ db, setOpen }: { db: any, setOpen: (open
             name="location.lat"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Latitude</FormLabel>
+                <FormLabel>{t('addEmergencyAlert.form.latitude.label')}</FormLabel>
                 <FormControl>
-                  <Input type="number" placeholder="e.g. 40.7128" {...field} />
+                  <Input type="number" placeholder={t('addEmergencyAlert.form.latitude.placeholder')} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -158,9 +162,9 @@ export function AddEmergencyAlertForm({ db, setOpen }: { db: any, setOpen: (open
             name="location.lng"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Longitude</FormLabel>
+                <FormLabel>{t('addEmergencyAlert.form.longitude.label')}</FormLabel>
                 <FormControl>
-                  <Input type="number" placeholder="e.g. -74.0060" {...field} />
+                  <Input type="number" placeholder={t('addEmergencyAlert.form.longitude.placeholder')} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -172,10 +176,10 @@ export function AddEmergencyAlertForm({ db, setOpen }: { db: any, setOpen: (open
           name="details"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Alert Details</FormLabel>
+              <FormLabel>{t('addEmergencyAlert.form.details.label')}</FormLabel>
               <FormControl>
                 <Textarea
-                  placeholder="Describe the emergency situation..."
+                  placeholder={t('addEmergencyAlert.form.details.placeholder')}
                   {...field}
                 />
               </FormControl>
@@ -188,24 +192,24 @@ export function AddEmergencyAlertForm({ db, setOpen }: { db: any, setOpen: (open
           name="priority"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Priority</FormLabel>
+              <FormLabel>{t('addEmergencyAlert.form.priority.label')}</FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Set priority" />
+                    <SelectValue placeholder={t('addEmergencyAlert.form.priority.placeholder')} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem value="low">Low</SelectItem>
-                  <SelectItem value="medium">Medium</SelectItem>
-                  <SelectItem value="high">High</SelectItem>
+                  <SelectItem value="low">{t('priorities.low')}</SelectItem>
+                  <SelectItem value="medium">{t('priorities.medium')}</SelectItem>
+                  <SelectItem value="high">{t('priorities.high')}</SelectItem>
                 </SelectContent>
               </Select>
               <FormMessage />
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full">Submit Alert</Button>
+        <Button type="submit" className="w-full">{t('addEmergencyAlert.form.submit')}</Button>
       </form>
     </Form>
   );

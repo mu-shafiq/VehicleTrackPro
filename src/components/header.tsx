@@ -1,22 +1,26 @@
+
 "use client";
 
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { UserNav } from "@/components/user-nav";
 import { usePathname } from "next/navigation";
 import { LanguageSwitcher } from "./language-switcher";
-
-const pageTitles: { [key: string]: string } = {
-  "/": "Dashboard",
-  "/drivers": "Driver Management",
-  "/vehicles": "Vehicle Registration",
-  "/tracking": "Real-time Location Tracking",
-  "/reports": "Report Generation",
-  "/emergency": "Emergency Alerts",
-  "/settings": "Settings",
-};
+import { useTranslation } from "@/hooks/use-translation";
 
 export function AppHeader() {
   const pathname = usePathname();
+  const { t } = useTranslation();
+
+  const pageTitles: { [key: string]: string } = {
+    "/": t('pageTitles.dashboard'),
+    "/drivers": t('pageTitles.drivers'),
+    "/vehicles": t('pageTitles.vehicles'),
+    "/tracking": t('pageTitles.tracking'),
+    "/reports": t('pageTitles.reports'),
+    "/emergency": t('pageTitles.emergency'),
+    "/settings": t('pageTitles.settings'),
+  };
+  
   const title = pageTitles[pathname] || "VehicleTrack Pro";
 
   return (

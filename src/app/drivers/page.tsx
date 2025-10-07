@@ -30,8 +30,10 @@ import { DriverActions } from "@/components/driver-actions";
 import { AddDriverForm } from "@/components/add-driver-form";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { drivers as placeholderDrivers } from "@/lib/placeholder-data";
+import { useTranslation } from "@/hooks/use-translation";
 
 export default function DriversPage() {
+  const { t } = useTranslation();
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [allDrivers, setAllDrivers] = useState<Driver[]>(placeholderDrivers);
 
@@ -55,30 +57,30 @@ export default function DriversPage() {
     <div className="flex flex-col gap-8">
       <section>
         <h1 className="text-3xl font-bold font-headline tracking-tight">
-          Driver Management
+          {t('drivers.title')}
         </h1>
         <p className="text-muted-foreground">
-          Securely manage driver profiles and access control.
+          {t('drivers.description')}
         </p>
       </section>
 
       <Tabs defaultValue="all">
         <div className="flex items-center">
           <TabsList>
-            <TabsTrigger value="all">All</TabsTrigger>
-            <TabsTrigger value="online">Online</TabsTrigger>
-            <TabsTrigger value="offline">Offline</TabsTrigger>
+            <TabsTrigger value="all">{t('common.all')}</TabsTrigger>
+            <TabsTrigger value="online">{t('drivers.online')}</TabsTrigger>
+            <TabsTrigger value="offline">{t('drivers.offline')}</TabsTrigger>
           </TabsList>
           <div className="ml-auto">
             <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
               <DialogTrigger asChild>
-                <Button>Add New Driver</Button>
+                <Button>{t('drivers.addNewDriver')}</Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-2xl">
                 <DialogHeader>
-                  <DialogTitle>Add New Driver</DialogTitle>
+                  <DialogTitle>{t('drivers.addNewDriver')}</DialogTitle>
                   <DialogDescription>
-                    Fill in the details below to register a new driver.
+                    {t('drivers.addDriverDescription')}
                   </DialogDescription>
                 </DialogHeader>
                 <AddDriverForm setOpen={setIsAddDialogOpen} onDriverAdded={handleAddDriver} />
@@ -101,11 +103,12 @@ export default function DriversPage() {
 }
 
 function DriverTable({ drivers }: { drivers: Driver[]}) {
+  const { t } = useTranslation();
   if (!drivers || drivers.length === 0) {
     return (
       <Card>
         <CardContent className="pt-6">
-          <p>No drivers found.</p>
+          <p>{t('drivers.noDriversFound')}</p>
         </CardContent>
       </Card>
     );
@@ -116,13 +119,13 @@ function DriverTable({ drivers }: { drivers: Driver[]}) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Driver</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t('drivers.table.driver')}</TableHead>
+              <TableHead>{t('drivers.table.status')}</TableHead>
               <TableHead className="hidden md:table-cell">
-                Assigned Vehicle
+                {t('drivers.table.assignedVehicle')}
               </TableHead>
               <TableHead>
-                <span className="sr-only">Actions</span>
+                <span className="sr-only">{t('drivers.table.actions')}</span>
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -152,11 +155,11 @@ function DriverTable({ drivers }: { drivers: Driver[]}) {
                     variant={driver.status === 'Online' ? "default" : "secondary"}
                     className={driver.status === 'Online' ? 'bg-green-500/20 text-green-700 dark:bg-green-500/10 dark:text-green-400 border-green-500/20' : ''}
                   >
-                    {driver.status}
+                    {t(`drivers.status.${driver.status.toLowerCase()}`)}
                   </Badge>
                 </TableCell>
                 <TableCell className="hidden md:table-cell">
-                  {driver.activeVehicleId || 'N/A'}
+                  {driver.activeVehicleId || t('common.na')}
                 </TableCell>
                 <TableCell>
                   <DriverActions driver={driver} />

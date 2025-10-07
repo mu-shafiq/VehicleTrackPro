@@ -35,6 +35,7 @@ import { Button } from '@/components/ui/button';
 import { vehicles, drivers, emergencyAlerts } from '@/lib/placeholder-data';
 import type { Vehicle, Driver, EmergencyAlert } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useTranslation } from '@/hooks/use-translation';
 
 const pieChartConfig = {
   Moving: { label: 'Moving', color: 'hsl(var(--chart-1))' },
@@ -43,6 +44,8 @@ const pieChartConfig = {
 } satisfies ChartConfig
 
 export default function DashboardPage() {
+  const { t } = useTranslation();
+
   const summaryStats = useMemo(() => {
     const onlineDriversCount = drivers.filter(d => d.status === 'Online').length;
     const movingVehiclesCount = vehicles.filter(v => v.status === 'Moving').length;
@@ -63,55 +66,67 @@ export default function DashboardPage() {
   }, []);
 
   const vehicleStatusData = useMemo(() => {
-    return [
+    const data = [
       { status: 'Moving', count: vehicles.filter(v => v.status === 'Moving').length, fill: 'var(--color-Moving)' },
       { status: 'Idle', count: vehicles.filter(v => v.status === 'Idle').length, fill: 'var(--color-Idle)' },
       { status: 'Emergency', count: vehicles.filter(v => v.status === 'Emergency').length, fill: 'var(--color-Emergency)' },
-    ].filter(item => item.count > 0);
-  }, []);
-
+    ];
+    
+    // Add translated labels for the chart
+    return data.map(item => ({
+        ...item,
+        status: t(`dashboard.vehicleStatus.${item.status.toLowerCase()}`),
+    })).filter(item => item.count > 0);
+  }, [t]);
 
   const isLoading = false;
+  
+  const translatedPieChartConfig: ChartConfig = useMemo(() => ({
+    [t('dashboard.vehicleStatus.moving')]: { label: t('dashboard.vehicleStatus.moving'), color: 'hsl(var(--chart-1))' },
+    [t('dashboard.vehicleStatus.idle')]: { label: t('dashboard.vehicleStatus.idle'), color: 'hsl(var(--chart-2))' },
+    [t('dashboard.vehicleStatus.emergency')]: { label: t('dashboard.vehicleStatus.emergency'), color: 'hsl(var(--destructive))' },
+  }), [t]);
+
 
   return (
     <div className="flex flex-col gap-8">
       <section>
         <h1 className="text-3xl font-bold font-headline tracking-tight">
-          Dashboard
+          {t('dashboard.title')}
         </h1>
         <p className="text-muted-foreground">
-          Welcome to your VehicleTrack Pro dashboard.
+          {t('dashboard.description')}
         </p>
       </section>
 
       <section className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Vehicles</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('dashboard.totalVehicles.title')}</CardTitle>
             <Car className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             {isLoading ? <Skeleton className="h-8 w-1/2" /> : <div className="text-2xl font-bold">{summaryStats.totalVehicles}</div>}
             <p className="text-xs text-muted-foreground">
-              Across your entire fleet
+              {t('dashboard.totalVehicles.description')}
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Drivers Online</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('dashboard.driversOnline.title')}</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             {isLoading ? <Skeleton className="h-8 w-1/2" /> : <div className="text-2xl font-bold">{summaryStats.driversOnline}</div>}
             <p className="text-xs text-muted-foreground">
-              {isLoading ? '...' : `${summaryStats.driversOnlinePercentage}% of total drivers`}
+              {isLoading ? '...' : t('dashboard.driversOnline.description', { percentage: summaryStats.driversOnlinePercentage })}
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Alerts</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('dashboard.activeAlerts.title')}</CardTitle>
             <Siren className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -119,19 +134,19 @@ export default function DashboardPage() {
               {summaryStats.activeAlerts}
             </div>}
             <p className="text-xs text-muted-foreground">
-              Require immediate attention
+              {t('dashboard.activeAlerts.description')}
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Fleet Activity</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('dashboard.fleetActivity.title')}</CardTitle>
             <Activity className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
              {isLoading ? <Skeleton className="h-8 w-1/2" /> : <div className="text-2xl font-bold">{summaryStats.fleetActivityPercentage}%</div>}
             <p className="text-xs text-muted-foreground">
-              Percentage of vehicles moving
+              {t('dashboard.fleetActivity.description')}
             </p>
           </CardContent>
         </Card>
@@ -140,7 +155,7 @@ export default function DashboardPage() {
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         <Card className="col-span-1 lg:col-span-3">
           <CardHeader>
-            <CardTitle>Recent Emergency Alerts</CardTitle>
+            <CardTitle>{t('dashboard.recentAlerts.title')}</CardTitle>
           </CardHeader>
           <CardContent>
             {isLoading ? (
@@ -153,16 +168,16 @@ export default function DashboardPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Vehicle</TableHead>
-                  <TableHead className="hidden sm:table-cell">Time</TableHead>
-                  <TableHead>Priority</TableHead>
-                  <TableHead className="text-right">Action</TableHead>
+                  <TableHead>{t('dashboard.recentAlerts.vehicle')}</TableHead>
+                  <TableHead className="hidden sm:table-cell">{t('dashboard.recentAlerts.time')}</TableHead>
+                  <TableHead>{t('dashboard.recentAlerts.priority')}</TableHead>
+                  <TableHead className="text-right">{t('dashboard.recentAlerts.action')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {recentAlerts.length === 0 && (
                     <TableRow>
-                        <TableCell colSpan={4} className="text-center h-24">No recent alerts</TableCell>
+                        <TableCell colSpan={4} className="text-center h-24">{t('dashboard.recentAlerts.noAlerts')}</TableCell>
                     </TableRow>
                 )}
                 {recentAlerts.map((alert) => (
@@ -185,12 +200,12 @@ export default function DashboardPage() {
                         }
                         className={alert.priority === 'medium' ? 'bg-accent text-accent-foreground' : ''}
                       >
-                        {alert.priority}
+                        {t(`priorities.${alert.priority}`)}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
                       <Button asChild variant="ghost" size="sm">
-                        <Link href={`/emergency#${alert.id}`}>View</Link>
+                        <Link href={`/emergency#${alert.id}`}>{t('common.view')}</Link>
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -203,7 +218,7 @@ export default function DashboardPage() {
 
         <Card className="col-span-1 lg:col-span-2">
           <CardHeader>
-            <CardTitle>Vehicle Status</CardTitle>
+            <CardTitle>{t('dashboard.vehicleStatus.title')}</CardTitle>
           </CardHeader>
           <CardContent>
             {isLoading ? (
@@ -212,11 +227,11 @@ export default function DashboardPage() {
                 </div>
             ): vehicleStatusData.length === 0 ? (
                 <div className="flex justify-center items-center h-[250px]">
-                    <p className="text-muted-foreground">No vehicle data available.</p>
+                    <p className="text-muted-foreground">{t('dashboard.vehicleStatus.noData')}</p>
                 </div>
             ) : (
              <ChartContainer
-                config={pieChartConfig}
+                config={translatedPieChartConfig}
                 className="mx-auto aspect-square h-[250px]"
               >
                 <PieChart>
@@ -231,8 +246,8 @@ export default function DashboardPage() {
                     innerRadius={60}
                     strokeWidth={5}
                   >
-                    {vehicleStatusData.map((entry) => (
-                       <Cell key={entry.status} fill={pieChartConfig[entry.status as keyof typeof pieChartConfig]?.color} />
+                     {vehicleStatusData.map((entry) => (
+                       <Cell key={entry.status} fill={entry.fill as string} />
                     ))}
                   </Pie>
                 </PieChart>

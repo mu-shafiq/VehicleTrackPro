@@ -32,10 +32,12 @@ import {
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
+import { useTranslation } from '@/hooks/use-translation';
+import { useMemo } from 'react';
 
-const profileFormSchema = z.object({
-  displayName: z.string().min(2, 'Display name must be at least 2 characters.'),
-  email: z.string().email('Please enter a valid email address.'),
+const profileFormSchema = (t: (key: string) => string) => z.object({
+  displayName: z.string().min(2, t('settings.profile.validation.displayNameMin')),
+  email: z.string().email(t('settings.profile.validation.emailInvalid')),
 });
 
 const languageFormSchema = z.object({
@@ -47,30 +49,32 @@ const securityFormSchema = z.object({
     mfaEnabled: z.boolean(),
 });
 
-type ProfileFormValues = z.infer<typeof profileFormSchema>;
-type LanguageFormValues = z.infer<typeof languageFormSchema>;
-type SecurityFormValues = z.infer<typeof securityFormSchema>;
-
-
-const defaultProfileValues: Partial<ProfileFormValues> = {
-  displayName: 'John Doe',
-  email: 'j.doe@example.com',
-};
-
-const defaultLanguageValues: Partial<LanguageFormValues> = {
-    language: 'en',
-    zoneId: 'ZONE-NORTH-1A',
-};
-
-const defaultSecurityValues: Partial<SecurityFormValues> = {
-    mfaEnabled: true,
-};
-
 export default function SettingsPage() {
+  const { t } = useTranslation();
   const { toast } = useToast();
 
+  const currentProfileFormSchema = useMemo(() => profileFormSchema(t), [t]);
+  
+  type ProfileFormValues = z.infer<typeof currentProfileFormSchema>;
+  type LanguageFormValues = z.infer<typeof languageFormSchema>;
+  type SecurityFormValues = z.infer<typeof securityFormSchema>;
+
+  const defaultProfileValues: Partial<ProfileFormValues> = {
+    displayName: 'John Doe',
+    email: 'j.doe@example.com',
+  };
+
+  const defaultLanguageValues: Partial<LanguageFormValues> = {
+      language: 'en',
+      zoneId: 'ZONE-NORTH-1A',
+  };
+
+  const defaultSecurityValues: Partial<SecurityFormValues> = {
+      mfaEnabled: true,
+  };
+
   const profileForm = useForm<ProfileFormValues>({
-    resolver: zodResolver(profileFormSchema),
+    resolver: zodResolver(currentProfileFormSchema),
     defaultValues: defaultProfileValues,
     mode: 'onChange',
   });
@@ -90,22 +94,22 @@ export default function SettingsPage() {
 
   function onProfileSubmit(data: ProfileFormValues) {
     toast({
-      title: 'Profile Updated',
-      description: 'Your profile information has been successfully updated.',
+      title: t('settings.profile.toast.title'),
+      description: t('settings.profile.toast.description'),
     });
   }
 
   function onLanguageSubmit(data: any) {
      toast({
-      title: 'Preferences Saved',
-      description: 'Your language and region settings have been saved.',
+      title: t('settings.language.toast.title'),
+      description: t('settings.language.toast.description'),
     });
   }
   
   function onSecuritySubmit(data: any) {
      toast({
-      title: 'Security Settings Updated',
-      description: 'Your security preferences have been successfully saved.',
+      title: t('settings.security.toast.title'),
+      description: t('settings.security.toast.description'),
     });
   }
 
@@ -113,10 +117,10 @@ export default function SettingsPage() {
     <div className="flex flex-col gap-8">
       <section>
         <h1 className="text-3xl font-bold font-headline tracking-tight">
-          Settings
+          {t('settings.title')}
         </h1>
         <p className="text-muted-foreground">
-          Manage your account settings, preferences, and security.
+          {t('settings.description')}
         </p>
       </section>
 
@@ -125,9 +129,9 @@ export default function SettingsPage() {
           <Form {...profileForm}>
             <form onSubmit={profileForm.handleSubmit(onProfileSubmit)}>
               <CardHeader>
-                <CardTitle>My Profile</CardTitle>
+                <CardTitle>{t('settings.profile.title')}</CardTitle>
                 <CardDescription>
-                  Update your personal information here.
+                  {t('settings.profile.description')}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -136,9 +140,9 @@ export default function SettingsPage() {
                   name="displayName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Display Name</FormLabel>
+                      <FormLabel>{t('settings.profile.displayName')}</FormLabel>
                       <FormControl>
-                        <Input placeholder="Your Name" {...field} />
+                        <Input placeholder={t('settings.profile.displayNamePlaceholder')} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -151,10 +155,10 @@ export default function SettingsPage() {
                     <FormItem>
                       <FormLabel>Email</FormLabel>
                       <FormControl>
-                        <Input type="email" placeholder="your@email.com" {...field} />
+                        <Input type="email" placeholder={t('settings.profile.emailPlaceholder')} {...field} />
                       </FormControl>
                       <FormDescription>
-                        This is the email address you use to log in.
+                        {t('settings.profile.emailDescription')}
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -162,7 +166,7 @@ export default function SettingsPage() {
                 />
               </CardContent>
               <CardFooter className="border-t px-6 py-4">
-                <Button type="submit">Save Changes</Button>
+                <Button type="submit">{t('common.saveChanges')}</Button>
               </CardFooter>
             </form>
           </Form>
@@ -172,9 +176,9 @@ export default function SettingsPage() {
             <Form {...languageForm}>
               <form onSubmit={languageForm.handleSubmit(onLanguageSubmit)}>
                 <CardHeader>
-                    <CardTitle>Language & Region</CardTitle>
+                    <CardTitle>{t('settings.language.title')}</CardTitle>
                     <CardDescription>
-                        Set your preferred language and operational zone.
+                       {t('settings.language.description')}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -183,11 +187,11 @@ export default function SettingsPage() {
                     name="language"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>Preferred Language</FormLabel>
+                        <FormLabel>{t('settings.language.preferredLanguage')}</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
                             <SelectTrigger>
-                                <SelectValue placeholder="Select a language" />
+                                <SelectValue placeholder={t('settings.language.selectPlaceholder')} />
                             </SelectTrigger>
                             </FormControl>
                             <SelectContent>
@@ -205,12 +209,12 @@ export default function SettingsPage() {
                         name="zoneId"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Zone ID</FormLabel>
+                                <FormLabel>{t('settings.language.zoneId')}</FormLabel>
                                 <FormControl>
                                     <Input {...field} />
                                 </FormControl>
                                 <FormDescription>
-                                    This is the geographical or operational zone you belong to.
+                                    {t('settings.language.zoneIdDescription')}
                                 </FormDescription>
                                 <FormMessage />
                             </FormItem>
@@ -218,7 +222,7 @@ export default function SettingsPage() {
                     />
                 </CardContent>
                 <CardFooter className="border-t px-6 py-4">
-                    <Button type="submit">Save Preferences</Button>
+                    <Button type="submit">{t('settings.language.saveButton')}</Button>
                 </CardFooter>
               </form>
             </Form>
@@ -228,9 +232,9 @@ export default function SettingsPage() {
             <Form {...securityForm}>
                 <form onSubmit={securityForm.handleSubmit(onSecuritySubmit)}>
                     <CardHeader>
-                        <CardTitle>Security</CardTitle>
+                        <CardTitle>{t('settings.security.title')}</CardTitle>
                         <CardDescription>
-                            Manage your account security settings.
+                            {t('settings.security.description')}
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
@@ -240,16 +244,16 @@ export default function SettingsPage() {
                             render={({ field }) => (
                                 <FormItem className="flex items-center justify-between rounded-lg border p-4">
                                     <div>
-                                        <FormLabel>Multi-Factor Authentication (MFA)</FormLabel>
+                                        <FormLabel>{t('settings.security.mfaLabel')}</FormLabel>
                                         <FormDescription>
-                                            Require a second form of verification to protect your account.
+                                            {t('settings.security.mfaDescription')}
                                         </FormDescription>
                                     </div>
                                     <FormControl>
                                         <Switch
                                             checked={field.value}
                                             onCheckedChange={field.onChange}
-                                            aria-label="Toggle MFA"
+                                            aria-label={t('settings.security.mfaAriaLabel')}
                                         />
                                     </FormControl>
                                 </FormItem>
@@ -257,7 +261,7 @@ export default function SettingsPage() {
                         />
                     </CardContent>
                     <CardFooter className="border-t px-6 py-4">
-                        <Button type="submit">Save Security Settings</Button>
+                        <Button type="submit">{t('settings.security.saveButton')}</Button>
                     </CardFooter>
                 </form>
             </Form>

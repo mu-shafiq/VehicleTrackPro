@@ -17,6 +17,7 @@ import type { EmergencyAlert } from "@/lib/types";
 import { handleAnalyzeAlert } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from "../ui/badge";
+import { useTranslation } from "@/hooks/use-translation";
 
 type EmergencyAlertAnalyzerProps = {
   alert: EmergencyAlert;
@@ -27,6 +28,7 @@ export function EmergencyAlertAnalyzer({
   alert,
   onAnalysisComplete,
 }: EmergencyAlertAnalyzerProps) {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<EmergencyAlert['analysis']>(null);
@@ -49,8 +51,8 @@ export function EmergencyAlertAnalyzer({
       console.error("Analysis failed:", error);
       toast({
         variant: "destructive",
-        title: "Analysis Failed",
-        description: "Could not get a response from the AI model.",
+        title: t('emergency.aiAnalyzer.toast.analysisFailed.title'),
+        description: t('emergency.aiAnalyzer.toast.analysisFailed.description'),
       });
     } finally {
       setIsLoading(false);
@@ -70,28 +72,27 @@ export function EmergencyAlertAnalyzer({
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         <Button className="w-full">
-          <Sparkles className="mr-2 h-4 w-4" /> Analyze with AI
+          <Sparkles className="mr-2 h-4 w-4" /> {t('emergency.aiAnalyzer.buttonText')}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Analyze Emergency Alert</DialogTitle>
+          <DialogTitle>{t('emergency.aiAnalyzer.title')}</DialogTitle>
           <DialogDescription>
-            Use GenAI to assess the situation and recommend actions for alert{" "}
-            <span className="font-mono font-medium">{alert.id}</span>.
+            {t('emergency.aiAnalyzer.description', { id: alert.id })}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-4">
           <div className="rounded-md border bg-background p-4">
-            <h4 className="mb-2 font-semibold">Incoming Alert Details</h4>
+            <h4 className="mb-2 font-semibold">{t('emergency.aiAnalyzer.incomingDetails')}</h4>
             <p className="text-sm text-muted-foreground">
-              <span className="font-semibold text-foreground">Vehicle:</span> {alert.vehicleId}
+              <span className="font-semibold text-foreground">{t('emergency.aiAnalyzer.vehicle')}:</span> {alert.vehicleId}
             </p>
             <p className="text-sm text-muted-foreground">
-              <span className="font-semibold text-foreground">Driver:</span> {alert.driverId}
+              <span className="font-semibold text-foreground">{t('emergency.aiAnalyzer.driver')}:</span> {alert.driverId}
             </p>
             <p className="text-sm text-muted-foreground">
-              <span className="font-semibold text-foreground">Location:</span> {alert.location.lat.toFixed(4)}°, {alert.location.lng.toFixed(4)}°
+              <span className="font-semibold text-foreground">{t('emergency.aiAnalyzer.location')}:</span> {alert.location.lat.toFixed(4)}°, {alert.location.lng.toFixed(4)}°
             </p>
             <p className="mt-2 text-sm">{alert.details}</p>
           </div>
@@ -100,20 +101,20 @@ export function EmergencyAlertAnalyzer({
             <div className="space-y-4 rounded-lg border border-primary/50 bg-secondary/30 p-4">
               <div className="flex items-center gap-2">
                 <Bot className="h-5 w-5 text-primary"/>
-                <h4 className="font-semibold text-primary">AI Analysis Complete</h4>
+                <h4 className="font-semibold text-primary">{t('emergency.aiAnalyzer.analysisComplete')}</h4>
               </div>
               <div>
-                <p className="text-xs font-semibold text-muted-foreground">PRIORITY</p>
+                <p className="text-xs font-semibold text-muted-foreground">{t('emergency.aiAnalyzer.priority')}</p>
                 <Badge variant={getPriorityVariant(analysisResult.priority)} className={analysisResult.priority === 'medium' ? 'bg-accent text-accent-foreground' : ''}>
-                    {analysisResult.priority}
+                    {t(`priorities.${analysisResult.priority}`)}
                 </Badge>
               </div>
               <div>
-                <p className="text-xs font-semibold text-muted-foreground">SUGGESTED ACTIONS</p>
+                <p className="text-xs font-semibold text-muted-foreground">{t('emergency.aiAnalyzer.suggestedActions')}</p>
                 <p className="text-sm">{analysisResult.suggestedActions}</p>
               </div>
               <div>
-                <p className="text-xs font-semibold text-muted-foreground">REASONING</p>
+                <p className="text-xs font-semibold text-muted-foreground">{t('emergency.aiAnalyzer.reasoning')}</p>
                 <p className="text-sm font-light">{analysisResult.reasoning}</p>
               </div>
             </div>
@@ -121,7 +122,7 @@ export function EmergencyAlertAnalyzer({
         </div>
         <DialogFooter>
           <Button variant="ghost" onClick={() => setIsOpen(false)}>
-            Close
+            {t('common.close')}
           </Button>
           {!analysisResult && (
             <Button onClick={onAnalyze} disabled={isLoading}>
@@ -130,7 +131,7 @@ export function EmergencyAlertAnalyzer({
               ) : (
                 <Sparkles className="mr-2 h-4 w-4" />
               )}
-              {isLoading ? "Analyzing..." : "Run AI Analysis"}
+              {isLoading ? t('emergency.aiAnalyzer.analyzing') : t('emergency.aiAnalyzer.runAnalysis')}
             </Button>
           )}
         </DialogFooter>

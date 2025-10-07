@@ -18,45 +18,48 @@ import { reports, vehicles, drivers, emergencyAlerts } from "@/lib/placeholder-d
 import { Button } from "@/components/ui/button";
 import { Download, FileText } from "lucide-react";
 import type { Report } from "@/lib/types";
+import { useTranslation } from "@/hooks/use-translation";
 
 export default function ReportsPage() {
+  const { t } = useTranslation();
+
   const handleExport = (report: Report) => {
     let data: any[] = [];
     let headers: string[] = [];
+    let rawHeaders: string[] = [];
 
-    // Create sample data based on report type
     switch (report.type) {
       case 'Usage':
+        rawHeaders = ['id', 'make', 'model', 'driverId', 'status'];
+        headers = rawHeaders.map(h => t(`reports.headers.${h}`));
         data = vehicles.map(v => ({ id: v.id, make: v.make, model: v.model, driver: v.driverId, status: v.status }));
-        headers = ['ID', 'Make', 'Model', 'Driver ID', 'Status'];
         break;
       case 'Activity':
-         data = drivers.map(d => ({ id: d.id, name: d.legalName, trips: d.performance.tripsCompleted, performance_score: d.performance.score, status: d.status }));
-         headers = ['ID', 'Name', 'Trips Completed', 'Performance Score', 'Status'];
+        rawHeaders = ['id', 'name', 'tripsCompleted', 'performanceScore', 'status'];
+        headers = rawHeaders.map(h => t(`reports.headers.${h}`));
+        data = drivers.map(d => ({ id: d.id, name: d.legalName, tripsCompleted: d.performance.tripsCompleted, performanceScore: d.performance.score, status: d.status }));
         break;
       case 'Alerts':
-        data = emergencyAlerts.map(a => ({ id: a.id, vehicle: a.vehicleId, timestamp: a.timestamp, priority: a.priority, status: a.status, details: a.details }));
-        headers = ['ID', 'Vehicle ID', 'Timestamp', 'Priority', 'Status', 'Details'];
+        rawHeaders = ['id', 'vehicleId', 'timestamp', 'priority', 'status', 'details'];
+        headers = rawHeaders.map(h => t(`reports.headers.${h}`));
+        data = emergencyAlerts.map(a => ({ id: a.id, vehicleId: a.vehicleId, timestamp: a.timestamp, priority: a.priority, status: a.status, details: a.details }));
         break;
       default:
         data = [{ message: "No data available for this report type." }];
         headers = ['message'];
+        rawHeaders = ['message'];
     }
 
-    // Convert to CSV
     const csvContent = [
       headers.join(','),
-      ...data.map(row => headers.map(header => {
-        const key = header.toLowerCase().replace(/ /g, '_');
-        let cell = row[key as keyof typeof row] ?? row[header as keyof typeof row] ?? '';
+      ...data.map(row => rawHeaders.map(header => {
+        let cell = row[header as keyof typeof row] ?? '';
         if(typeof cell === 'object') cell = JSON.stringify(cell);
         const strCell = String(cell);
-        // Escape commas and quotes
         return `"${strCell.replace(/"/g, '""')}"`;
       }).join(','))
     ].join('\n');
 
-    // Create blob and trigger download
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement("a");
     if (link.download !== undefined) {
@@ -74,10 +77,10 @@ export default function ReportsPage() {
     <div className="flex flex-col gap-8">
       <section>
         <h1 className="text-3xl font-bold font-headline tracking-tight">
-          Report Generation
+          {t('reports.title')}
         </h1>
         <p className="text-muted-foreground">
-          Generate and export reports on vehicle usage, location history, and driver activity.
+          {t('reports.description')}
         </p>
       </section>
 
@@ -86,10 +89,10 @@ export default function ReportsPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Report Title</TableHead>
-                <TableHead className="hidden sm:table-cell">Type</TableHead>
-                <TableHead className="hidden md:table-cell">Date Generated</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>{t('reports.table.title')}</TableHead>
+                <TableHead className="hidden sm:table-cell">{t('reports.table.type')}</TableHead>
+                <TableHead className="hidden md:table-cell">{t('reports.table.dateGenerated')}</TableHead>
+                <TableHead className="text-right">{t('reports.table.actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -102,13 +105,13 @@ export default function ReportsPage() {
                     </div>
                   </TableCell>
                   <TableCell className="hidden sm:table-cell">
-                    <Badge variant="outline">{report.type}</Badge>
+                    <Badge variant="outline">{t(`reports.types.${report.type.toLowerCase()}`)}</Badge>
                   </TableCell>
                   <TableCell className="hidden md:table-cell">{new Date(report.generatedAt).toLocaleDateString()}</TableCell>
                   <TableCell className="text-right">
                     <Button variant="outline" size="sm" onClick={() => handleExport(report)}>
                       <Download className="mr-2 h-4 w-4" />
-                      Export
+                      {t('common.export')}
                     </Button>
                   </TableCell>
                 </TableRow>

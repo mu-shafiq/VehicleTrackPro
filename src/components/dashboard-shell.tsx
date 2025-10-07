@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -25,18 +26,20 @@ import {
 } from 'lucide-react';
 import { AppHeader } from '@/components/header';
 import { FirebaseErrorListener } from '@/components/firebase-error-listener';
-
-const menuItems = [
-  { href: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/drivers', label: 'Drivers', icon: Users },
-  { href: '/vehicles', label: 'Vehicles', icon: Car },
-  { href: '/tracking', label: 'Tracking', icon: Map },
-  { href: '/reports', label: 'Reports', icon: FileText },
-  { href: '/emergency', label: 'Emergency', icon: Siren },
-];
+import { useTranslation } from '@/hooks/use-translation';
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { t } = useTranslation();
+
+  const menuItems = [
+    { href: '/', label: t('sidebar.dashboard'), icon: LayoutDashboard },
+    { href: '/drivers', label: t('sidebar.drivers'), icon: Users },
+    { href: '/vehicles', label: t('sidebar.vehicles'), icon: Car },
+    { href: '/tracking', label: t('sidebar.tracking'), icon: Map },
+    { href: '/reports', label: t('sidebar.reports'), icon: FileText },
+    { href: '/emergency', label: t('sidebar.emergency'), icon: Siren },
+  ];
 
   return (
     <SidebarProvider>
@@ -48,7 +51,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               <Car className="h-5 w-5 text-primary-foreground" />
             </div>
             <span className="font-headline text-lg font-bold">
-              VehicleTrack Pro
+              {t('sidebar.appTitle')}
             </span>
           </div>
         </SidebarHeader>
@@ -74,13 +77,13 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton
-                tooltip="Settings"
+                tooltip={t('sidebar.settings')}
                 asChild
                 isActive={pathname === '/settings'}
               >
                 <Link href="/settings">
                   <Settings />
-                  <span>Settings</span>
+                  <span>{t('sidebar.settings')}</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

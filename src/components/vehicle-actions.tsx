@@ -7,7 +7,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal, UploadCloud, FilePenLine, Eye } from 'lucide-react';
@@ -32,8 +31,10 @@ import { useFirestore } from '@/firebase';
 import { Badge } from './ui/badge';
 import { format } from 'date-fns';
 import { Separator } from './ui/separator';
+import { useTranslation } from '@/hooks/use-translation';
 
 export function VehicleActions({ vehicle }: { vehicle: Vehicle }) {
+  const { t } = useTranslation();
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
@@ -45,21 +46,21 @@ export function VehicleActions({ vehicle }: { vehicle: Vehicle }) {
         <DropdownMenuTrigger asChild>
           <Button aria-haspopup="true" size="icon" variant="ghost">
             <MoreHorizontal className="h-4 w-4" />
-            <span className="sr-only">Toggle menu</span>
+            <span className="sr-only">{t('vehicleActions.toggleMenu')}</span>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onSelect={() => setIsDetailsOpen(true)}>
             <Eye className="mr-2 h-4 w-4" />
-            View Details
+            {t('vehicleActions.viewDetails')}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setIsEditOpen(true)}>
             <FilePenLine className="mr-2 h-4 w-4" />
-            Edit
+            {t('common.edit')}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setIsUploadOpen(true)}>
             <UploadCloud className="mr-2 h-4 w-4" />
-            Upload Documents
+            {t('vehicleActions.uploadDocuments')}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -72,13 +73,12 @@ export function VehicleActions({ vehicle }: { vehicle: Vehicle }) {
               {vehicle.make} {vehicle.model}
             </DialogTitle>
             <DialogDescription>
-              Details for license plate{' '}
-              <span className="font-mono font-medium">{vehicle.plateNumber}</span>
+              {t('vehicleActions.detailsForLicense', { plate: vehicle.plateNumber })}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4 text-sm">
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Status</span>
+              <span className="text-muted-foreground">{t('vehicleActions.status')}</span>
               <Badge
                 variant={
                   vehicle.status === 'Moving'
@@ -88,41 +88,41 @@ export function VehicleActions({ vehicle }: { vehicle: Vehicle }) {
                     : 'destructive'
                 }
               >
-                {vehicle.status}
+                {t(`vehicleStatuses.${vehicle.status.toLowerCase()}`)}
               </Badge>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Year</span>
+              <span className="text-muted-foreground">{t('vehicleActions.year')}</span>
               <span className="font-medium">{vehicle.year}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Chassis Number</span>
+              <span className="text-muted-foreground">{t('vehicleActions.chassisNumber')}</span>
               <span className="font-medium font-code">{vehicle.chassisNumber}</span>
             </div>
              <div className="flex justify-between">
-              <span className="text-muted-foreground">Assigned Driver</span>
-              <span className="font-medium">{vehicle.driverId || 'Unassigned'}</span>
+              <span className="text-muted-foreground">{t('vehicleActions.assignedDriver')}</span>
+              <span className="font-medium">{vehicle.driverId || t('common.unassigned')}</span>
             </div>
             <Separator />
             <div className="space-y-2">
-                <h4 className="font-semibold">Insurance Information</h4>
+                <h4 className="font-semibold">{t('vehicleActions.insuranceInfo')}</h4>
                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Provider</span>
+                    <span className="text-muted-foreground">{t('vehicleActions.provider')}</span>
                     <span className="font-medium">{vehicle.insurance.provider}</span>
                 </div>
                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Policy Number</span>
+                    <span className="text-muted-foreground">{t('vehicleActions.policyNo')}</span>
                     <span className="font-medium font-code">{vehicle.insurance.policyNo}</span>
                 </div>
                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Expires On</span>
+                    <span className="text-muted-foreground">{t('vehicleActions.expiresOn')}</span>
                     <span className="font-medium">{format(new Date(vehicle.insurance.expiresAt), "PPP")}</span>
                 </div>
             </div>
 
              {vehicle.maintenance.length > 0 && <Separator />}
              {vehicle.maintenance.length > 0 && <div className="space-y-2">
-                <h4 className="font-semibold">Maintenance History</h4>
+                <h4 className="font-semibold">{t('vehicleActions.maintenanceHistory')}</h4>
                 {vehicle.maintenance.map((m,i) => (
                     <div key={i} className="flex justify-between text-xs">
                         <span className="text-muted-foreground">{m.type} on {format(new Date(m.date), "PP")}</span>
@@ -138,10 +138,9 @@ export function VehicleActions({ vehicle }: { vehicle: Vehicle }) {
       <Sheet open={isEditOpen} onOpenChange={setIsEditOpen}>
         <SheetContent className="sm:max-w-2xl overflow-y-auto">
           <SheetHeader>
-            <SheetTitle>Edit Vehicle</SheetTitle>
+            <SheetTitle>{t('vehicleActions.editVehicleTitle')}</SheetTitle>
             <SheetDescription>
-              Update the details for the vehicle with license plate{' '}
-              <span className="font-mono font-medium">{vehicle.plateNumber}</span>.
+              {t('vehicleActions.editVehicleDescription', { plate: vehicle.plateNumber })}
             </SheetDescription>
           </SheetHeader>
           <div className="py-4">
@@ -154,9 +153,9 @@ export function VehicleActions({ vehicle }: { vehicle: Vehicle }) {
       <Dialog open={isUploadOpen} onOpenChange={setIsUploadOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Upload Vehicle Documents</DialogTitle>
+            <DialogTitle>{t('vehicleActions.uploadDocumentsTitle')}</DialogTitle>
             <DialogDescription>
-              Upload registration, insurance, or other documents for {vehicle.make} {vehicle.model}.
+              {t('vehicleActions.uploadDocumentsDescription', { make: vehicle.make, model: vehicle.model })}
             </DialogDescription>
           </DialogHeader>
           <div className="py-4">
@@ -164,16 +163,16 @@ export function VehicleActions({ vehicle }: { vehicle: Vehicle }) {
                 <label htmlFor="dropzone-file" className="flex flex-col items-center justify-center w-full h-64 border-2 border-dashed rounded-lg cursor-pointer bg-muted hover:bg-secondary">
                     <div className="flex flex-col items-center justify-center pt-5 pb-6">
                         <UploadCloud className="w-8 h-8 mb-4 text-muted-foreground" />
-                        <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span> or drag and drop</p>
-                        <p className="text-xs text-muted-foreground">PDF, PNG, JPG (MAX. 5MB)</p>
+                        <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">{t('vehicleActions.clickToUpload')}</span> {t('vehicleActions.orDragAndDrop')}</p>
+                        <p className="text-xs text-muted-foreground">{t('vehicleActions.fileTypes')}</p>
                     </div>
                     <input id="dropzone-file" type="file" className="hidden" />
                 </label>
             </div> 
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsUploadOpen(false)}>Cancel</Button>
-            <Button>Upload</Button>
+            <Button variant="outline" onClick={() => setIsUploadOpen(false)}>{t('common.cancel')}</Button>
+            <Button>{t('common.upload')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

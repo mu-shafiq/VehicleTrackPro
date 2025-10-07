@@ -37,8 +37,10 @@ import { useFirestore } from '@/firebase';
 import { AddVehicleForm } from '@/components/add-vehicle-form';
 import { vehicles as placeholderVehicles } from '@/lib/placeholder-data';
 import { VehicleActions } from '@/components/vehicle-actions';
+import { useTranslation } from '@/hooks/use-translation';
 
 export default function VehiclesPage() {
+  const { t } = useTranslation();
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const db = useFirestore();
   const [vehicles] = useState<Vehicle[]>(placeholderVehicles);
@@ -52,31 +54,31 @@ export default function VehiclesPage() {
     <div className="flex flex-col gap-8">
       <section>
         <h1 className="text-3xl font-bold font-headline tracking-tight">
-          Vehicle Registration
+          {t('vehicles.title')}
         </h1>
         <p className="text-muted-foreground">
-          Register and manage vehicles with necessary details and documentation.
+          {t('vehicles.description')}
         </p>
       </section>
 
       <Tabs defaultValue="all">
         <div className="flex items-center">
           <TabsList>
-            <TabsTrigger value="all">All</TabsTrigger>
-            <TabsTrigger value="moving">Moving</TabsTrigger>
-            <TabsTrigger value="idle">Idle</TabsTrigger>
-            <TabsTrigger value="emergency">Emergency</TabsTrigger>
+            <TabsTrigger value="all">{t('common.all')}</TabsTrigger>
+            <TabsTrigger value="moving">{t('vehicles.tabs.moving')}</TabsTrigger>
+            <TabsTrigger value="idle">{t('vehicles.tabs.idle')}</TabsTrigger>
+            <TabsTrigger value="emergency">{t('vehicles.tabs.emergency')}</TabsTrigger>
           </TabsList>
           <div className="ml-auto">
              <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
               <DialogTrigger asChild>
-                <Button>Add New Vehicle</Button>
+                <Button>{t('vehicles.addNewVehicle')}</Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-2xl">
                 <DialogHeader>
-                  <DialogTitle>Add New Vehicle</DialogTitle>
+                  <DialogTitle>{t('vehicles.addNewVehicle')}</DialogTitle>
                   <DialogDescription>
-                    Fill in the details below to register a new vehicle in the fleet.
+                    {t('vehicles.addVehicleDescription')}
                   </DialogDescription>
                 </DialogHeader>
                 <AddVehicleForm db={db} setOpen={setIsAddDialogOpen} />
@@ -102,14 +104,16 @@ export default function VehiclesPage() {
 }
 
 function VehicleTable({ vehicles, loading }: { vehicles: Vehicle[]; loading: boolean }) {
-    const getBadgeVariant = (status: string) => {
-        switch (status) {
-            case 'Moving': return 'default';
-            case 'Idle': return 'secondary';
-            case 'Emergency': return 'destructive';
-            default: return 'outline';
-        }
-    }
+  const { t } = useTranslation();
+
+  const getBadgeVariant = (status: string) => {
+      switch (status) {
+          case 'Moving': return 'default';
+          case 'Idle': return 'secondary';
+          case 'Emergency': return 'destructive';
+          default: return 'outline';
+      }
+  }
   
   return (
     <Card>
@@ -117,16 +121,16 @@ function VehicleTable({ vehicles, loading }: { vehicles: Vehicle[]; loading: boo
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Vehicle</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t('vehicles.table.vehicle')}</TableHead>
+              <TableHead>{t('vehicles.table.status')}</TableHead>
               <TableHead className="hidden md:table-cell">
-                Assigned Driver
+                {t('vehicles.table.assignedDriver')}
               </TableHead>
               <TableHead className="hidden lg:table-cell">
-                License Plate
+                {t('vehicles.table.licensePlate')}
               </TableHead>
               <TableHead>
-                <span className="sr-only">Actions</span>
+                <span className="sr-only">{t('vehicles.table.actions')}</span>
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -134,13 +138,13 @@ function VehicleTable({ vehicles, loading }: { vehicles: Vehicle[]; loading: boo
             {loading ? (
               <TableRow>
                 <TableCell colSpan={5} className="h-24 text-center">
-                  Loading vehicles...
+                  {t('common.loading')}...
                 </TableCell>
               </TableRow>
             ) : vehicles.length === 0 ? (
                 <TableRow>
                     <TableCell colSpan={5} className="h-24 text-center">
-                        No vehicles found.
+                        {t('vehicles.noVehiclesFound')}
                     </TableCell>
                 </TableRow>
             ) : (
@@ -152,11 +156,11 @@ function VehicleTable({ vehicles, loading }: { vehicles: Vehicle[]; loading: boo
                   </TableCell>
                   <TableCell>
                     <Badge variant={getBadgeVariant(vehicle.status)}>
-                      {vehicle.status}
+                      {t(`vehicleStatuses.${vehicle.status.toLowerCase()}`)}
                     </Badge>
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
-                    {vehicle.driverId || "Unassigned"}
+                    {vehicle.driverId || t('common.unassigned')}
                   </TableCell>
                   <TableCell className="hidden lg:table-cell font-code">
                     {vehicle.plateNumber}

@@ -11,8 +11,10 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import Image from 'next/image';
 import { placeholderImages } from '@/lib/placeholder-data';
+import { useTranslation } from '@/hooks/use-translation';
 
 export default function TrackingPage() {
+  const { t } = useTranslation();
   const db = useFirestore();
   const vehiclesCollection = useMemo(
     () => (db ? collection(db, 'vehicles') : null),
@@ -38,16 +40,16 @@ export default function TrackingPage() {
     <div className="flex flex-col gap-8 h-full">
       <section>
         <h1 className="text-3xl font-bold font-headline tracking-tight">
-          Real-time Location Tracking
+          {t('tracking.title')}
         </h1>
         <p className="text-muted-foreground">
-          Live vehicle tracking with interactive map.
+          {t('tracking.description')}
         </p>
       </section>
       <div className="grid h-[calc(100vh-14rem)] grid-cols-1 gap-6 lg:grid-cols-3">
         <Card className="col-span-1 flex flex-col">
           <CardHeader>
-            <CardTitle>Vehicles</CardTitle>
+            <CardTitle>{t('tracking.vehiclesTitle')}</CardTitle>
           </CardHeader>
           <CardContent className="flex-grow overflow-auto">
             {vehiclesLoading ? (
@@ -60,8 +62,8 @@ export default function TrackingPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Vehicle</TableHead>
-                    <TableHead>Status</TableHead>
+                    <TableHead>{t('tracking.table.vehicle')}</TableHead>
+                    <TableHead>{t('tracking.table.status')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -79,7 +81,7 @@ export default function TrackingPage() {
                       </TableCell>
                       <TableCell>
                         <Badge variant={getStatusVariant(vehicle.status)}>
-                          {vehicle.status}
+                          {t(`vehicleStatuses.${vehicle.status.toLowerCase()}`)}
                         </Badge>
                       </TableCell>
                     </TableRow>
@@ -90,7 +92,7 @@ export default function TrackingPage() {
           </CardContent>
         </Card>
         <div className="col-span-1 lg:col-span-2 relative overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm">
-           <Image src={placeholderImages.map} alt="Map of vehicles" fill style={{ objectFit: 'cover' }} data-ai-hint="map" />
+           <Image src={placeholderImages.map} alt={t('tracking.mapAlt')} fill style={{ objectFit: 'cover' }} data-ai-hint="map" />
         </div>
       </div>
     </div>
