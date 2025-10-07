@@ -1,12 +1,10 @@
-
 // Using a client component to manage state of alerts
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { emergencyAlerts as initialAlerts } from "@/lib/placeholder-data";
 import { EmergencyAlertAnalyzer } from "@/components/gen-ai/emergency-alert-analyzer";
 import type { EmergencyAlert } from "@/lib/types";
 import {
@@ -15,23 +13,32 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-  DialogFooter,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { useFirestore } from "@/firebase";
-import { useCollection } from "@/firebase/firestore/use-collection";
-import { collection } from "firebase/firestore";
+import { useFirestore, useCollection } from "@/firebase";
+import { collection, doc } from "firebase/firestore";
 import { AddEmergencyAlertForm } from "@/components/add-emergency-alert-form";
+import { updateEmergencyAlert } from "@/firebase/firestore/mutations";
+import { useToast } from "@/hooks/use-toast";
 
 export default function EmergencyPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const { toast } = useToast();
   const db = useFirestore();
   const alertsCollection = db ? collection(db, "emergencyAlerts") : null;
   const { data: alerts, loading } = useCollection<EmergencyAlert>(alertsCollection);
 
   const handleAnalysisComplete = (alertId: string, analysis: EmergencyAlert['analysis']) => {
-    // This part will need to be updated to write to Firestore
-    console.log("Analysis complete for", alertId, analysis);
+    if (!db) {
+      toast({
+        variant: "destructive",
+        title: "Database not connected",
+        description: "Please connect to Firebase to update the alert.",
+      });
+      return;
+    }
+    const alertRef = doc(db, "emergencyAlerts", alertId);
+    updateEmergencyAlert(alertRef, { analysis, status: 'Analyzing' });
   };
   
   const getPriorityVariant = (priority: 'high' | 'medium' | 'low') => {

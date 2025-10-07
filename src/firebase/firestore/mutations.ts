@@ -1,8 +1,7 @@
-
 'use client';
 
-import { addDoc, collection, Firestore } from 'firebase/firestore';
-import type { AddEmergencyAlert } from '@/lib/types';
+import { addDoc, collection, doc, DocumentReference, Firestore, serverTimestamp, updateDoc } from 'firebase/firestore';
+import type { AddEmergencyAlert, EmergencyAlert } from '@/lib/types';
 import { errorEmitter } from '../error-emitter';
 import { FirestorePermissionError } from '../errors';
 
@@ -19,12 +18,34 @@ export const addEmergencyAlert = (db: Firestore, alertData: AddEmergencyAlert) =
   
   const alertsCollection = collection(db, 'emergencyAlerts');
   
-  addDoc(alertsCollection, alertData).catch(async (serverError) => {
+  const dataWithTimestamp = {
+    ...alertData,
+    createdAt: serverTimestamp()
+  };
+  
+  addDoc(alertsCollection, dataWithTimestamp).catch(async (serverError) => {
     const permissionError = new FirestorePermissionError({
       path: alertsCollection.path,
       operation: 'create',
-      requestResourceData: alertData,
+      requestResourceData: dataWithTimestamp,
     });
     errorEmitter.emit('permission-error', permissionError);
   });
+};
+
+/**
+ * Updates an existing emergency alert in the 'emergencyAlerts' collection.
+ *
+ * @param alertRef - The DocumentReference of the alert to update.
+ * @param data - The data to update.
+ */
+export const updateEmergencyAlert = (alertRef: DocumentReference, data: Partial<EmergencyAlert>) => {
+    updateDoc(alertRef, data).catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: alertRef.path,
+            operation: 'update',
+            requestResourceData: data,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    });
 };
