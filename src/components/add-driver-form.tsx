@@ -15,9 +15,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { addDriver } from "@/firebase/firestore/mutations";
-import type { Firestore } from "firebase/firestore";
-import type { AddDriver } from "@/lib/types";
+import type { Driver } from "@/lib/types";
 
 const formSchema = z.object({
   legalName: z.string().min(2, "Name is required."),
@@ -28,15 +26,17 @@ const formSchema = z.object({
   sector: z.string().optional(),
 });
 
+type FormValues = z.infer<typeof formSchema>;
+
 interface AddDriverFormProps {
-  db: Firestore | null;
   setOpen: (open: boolean) => void;
+  onDriverAdded: (driverData: FormValues) => void;
 }
 
-export function AddDriverForm({ db, setOpen }: AddDriverFormProps) {
+export function AddDriverForm({ setOpen, onDriverAdded }: AddDriverFormProps) {
   const { toast } = useToast();
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       legalName: "",
@@ -48,29 +48,12 @@ export function AddDriverForm({ db, setOpen }: AddDriverFormProps) {
     },
   });
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!db) {
-      toast({
-        variant: "destructive",
-        title: "Database not connected",
-        description: "Please connect to Firebase to proceed.",
-      });
-      return;
-    }
-
-    const newDriver: AddDriver = {
-      ...values,
-      status: "Offline",
-      photoUrl: `https://picsum.photos/seed/${Math.random()}/100/100`,
-      performance: { score: 0, tripsCompleted: 0, avgSpeed: 0 },
-      credentials: [],
-    };
-
+  async function onSubmit(values: FormValues) {
     try {
-      await addDriver(db, newDriver);
+      onDriverAdded(values);
       toast({
         title: "Driver Added",
-        description: `${newDriver.legalName} has been successfully registered.`,
+        description: `${values.legalName} has been successfully registered.`,
       });
       setOpen(false);
     } catch (error) {

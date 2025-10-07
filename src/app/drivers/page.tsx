@@ -27,19 +27,29 @@ import {
 import type { Driver } from "@/lib/types";
 import { useState, useMemo } from "react";
 import { DriverActions } from "@/components/driver-actions";
-import { useFirestore, useCollection } from "@/firebase";
-import { collection } from 'firebase/firestore';
 import { AddDriverForm } from "@/components/add-driver-form";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { drivers as placeholderDrivers } from "@/lib/placeholder-data";
 
 export default function DriversPage() {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  const db = useFirestore();
-  const driversCollection = useMemo(() => db ? collection(db, 'drivers') : null, [db]);
-  const { data: allDrivers, loading } = useCollection<Driver>(driversCollection);
+  const [allDrivers, setAllDrivers] = useState<Driver[]>(placeholderDrivers);
 
   const onlineDrivers = useMemo(() => allDrivers.filter((d) => d.status === 'Online'), [allDrivers]);
   const offlineDrivers = useMemo(() => allDrivers.filter((d) => d.status === 'Offline'), [allDrivers]);
+  
+  const handleAddDriver = (newDriverData: Omit<Driver, 'id' | 'createdAt' | 'status' | 'photoUrl' | 'performance' | 'credentials' >) => {
+    const newDriver: Driver = {
+      id: `DRV${Math.floor(Math.random() * 900) + 100}`,
+      status: 'Offline',
+      photoUrl: `https://picsum.photos/seed/${Math.random()}/100/100`,
+      performance: { score: 0, tripsCompleted: 0, avgSpeed: 0 },
+      credentials: [],
+      createdAt: new Date().toISOString(),
+      ...newDriverData,
+    };
+    setAllDrivers(prevDrivers => [newDriver, ...prevDrivers]);
+  };
   
   return (
     <div className="flex flex-col gap-8">
@@ -71,31 +81,31 @@ export default function DriversPage() {
                     Fill in the details below to register a new driver.
                   </DialogDescription>
                 </DialogHeader>
-                <AddDriverForm db={db} setOpen={setIsAddDialogOpen} />
+                <AddDriverForm setOpen={setIsAddDialogOpen} onDriverAdded={handleAddDriver} />
               </DialogContent>
             </Dialog>
           </div>
         </div>
         <TabsContent value="all">
-          <DriverTable drivers={allDrivers} loading={loading} />
+          <DriverTable drivers={allDrivers} />
         </TabsContent>
         <TabsContent value="online">
-          <DriverTable drivers={onlineDrivers} loading={loading} />
+          <DriverTable drivers={onlineDrivers} />
         </TabsContent>
         <TabsContent value="offline">
-          <DriverTable drivers={offlineDrivers} loading={loading} />
+          <DriverTable drivers={offlineDrivers} />
         </TabsContent>
       </Tabs>
     </div>
   );
 }
 
-function DriverTable({ drivers, loading }: { drivers: Driver[], loading: boolean }) {
-  if (loading) {
+function DriverTable({ drivers }: { drivers: Driver[]}) {
+  if (!drivers || drivers.length === 0) {
     return (
       <Card>
         <CardContent className="pt-6">
-          <p>Loading drivers...</p>
+          <p>No drivers found.</p>
         </CardContent>
       </Card>
     );
