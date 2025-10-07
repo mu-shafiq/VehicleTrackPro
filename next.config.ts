@@ -30,18 +30,6 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  webpack: (config, { isServer }) => {
-    // Workaround for https://github.com/PaulLeCam/react-leaflet/issues/1090
-    if (!isServer) {
-        config.resolve.alias = {
-            ...config.resolve.alias,
-            'leaflet/dist/images/marker-icon-2x.png$': 'leaflet/dist/images/marker-icon-2x.png',
-            'leaflet/dist/images/marker-icon.png$': 'leaflet/dist/images/marker-icon.png',
-            'leaflet/dist/images/marker-shadow.png$': 'leaflet/dist/images/marker-shadow.png',
-        };
-    }
-    return config;
-  }
 };
 
 export default nextConfig;
