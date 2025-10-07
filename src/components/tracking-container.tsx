@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useMemo, Dispatch, SetStateAction } from 'react';
+import { useEffect, useMemo, Dispatch, SetStateAction } from 'react';
 import {
   Card,
   CardContent,
@@ -47,7 +47,7 @@ export default function TrackingContainer({
   const { data: fetchedVehicles, loading: vehiclesLoading } = useCollection<Vehicle>(vehiclesCollection);
 
   // Update parent state when data is fetched
-  useMemo(() => {
+  useEffect(() => {
     setVehicles(fetchedVehicles);
     setLoading(vehiclesLoading);
   }, [fetchedVehicles, vehiclesLoading, setVehicles, setLoading]);
