@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import {
   Card,
   CardContent,
@@ -40,25 +40,19 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import type { Vehicle } from "@/lib/types";
-import { useFirestore, useCollection } from '@/firebase';
-import { collection } from 'firebase/firestore';
-import { useMemo } from 'react';
+import { useFirestore } from '@/firebase';
 import { AddVehicleForm } from '@/components/add-vehicle-form';
+import { vehicles as placeholderVehicles } from '@/lib/placeholder-data';
 
 export default function VehiclesPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const db = useFirestore();
-
-  const vehiclesCollection = useMemo(
-    () => (db ? collection(db, 'vehicles') : null),
-    [db]
-  );
-  const { data: vehicles, loading } = useCollection<Vehicle>(vehiclesCollection);
+  const [vehicles] = useState<Vehicle[]>(placeholderVehicles);
+  const loading = false;
 
   const movingVehicles = useMemo(() => vehicles.filter((v) => v.status === "Moving"), [vehicles]);
   const idleVehicles = useMemo(() => vehicles.filter((v) => v.status === "Idle"), [vehicles]);
   const emergencyVehicles = useMemo(() => vehicles.filter((v) => v.status === "Emergency"), [vehicles]);
-
 
   return (
     <div className="flex flex-col gap-8">
@@ -160,7 +154,7 @@ function VehicleTable({ vehicles, loading }: { vehicles: Vehicle[]; loading: boo
                 <TableRow key={vehicle.id}>
                   <TableCell>
                     <div className="font-medium">{vehicle.make} {vehicle.model}</div>
-                    <div className="text-sm text-muted-foreground">{vehicle.id}</div>
+                    <div className="text-sm text-muted-foreground">{vehicle.chassisNumber}</div>
                   </TableCell>
                   <TableCell>
                     <Badge variant={getBadgeVariant(vehicle.status)}>
@@ -197,3 +191,5 @@ function VehicleTable({ vehicles, loading }: { vehicles: Vehicle[]; loading: boo
     </Card>
   );
 }
+
+    

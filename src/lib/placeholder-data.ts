@@ -1,3 +1,4 @@
+
 import type { Driver, Vehicle, EmergencyAlert, Report } from "@/lib/types";
 
 export const placeholderImages = {
@@ -51,7 +52,7 @@ export const vehicles: Vehicle[] = [
     chassisNumber: "12345ABC",
     driverId: "DRV001", 
     status: "Moving", 
-    insurance: { provider: "AllState", policyNo: "XYZ123", expiresAt: "2025-01-01" },
+    insurance: { provider: "AllState", policyNo: "XYZ123", expiresAt: "2025-01-01T00:00:00Z" },
     maintenance: [],
     registrationDocs: [],
     location: { lat: 34.0522, lng: -118.2437 }
@@ -65,7 +66,7 @@ export const vehicles: Vehicle[] = [
     chassisNumber: "67890DEF",
     driverId: "DRV002", 
     status: "Idle",
-    insurance: { provider: "Geico", policyNo: "XYZ456", expiresAt: "2025-02-01" },
+    insurance: { provider: "Geico", policyNo: "XYZ456", expiresAt: "2025-02-01T00:00:00Z" },
     maintenance: [],
     registrationDocs: [],
     location: { lat: 34.06, lng: -118.25 }
@@ -79,10 +80,65 @@ export const vehicles: Vehicle[] = [
     chassisNumber: "13579GHI",
     driverId: "DRV003", 
     status: "Emergency",
-    insurance: { provider: "Progressive", policyNo: "XYZ789", expiresAt: "2025-03-01" },
+    insurance: { provider: "Progressive", policyNo: "XYZ789", expiresAt: "2025-03-01T00:00:00Z" },
     maintenance: [],
     registrationDocs: [],
     location: { lat: 34.04, lng: -118.26 }
+  },
+    {
+    id: 'VH004',
+    make: 'Honda',
+    model: 'Civic',
+    year: 2020,
+    plateNumber: 'MN 012 OP',
+    chassisNumber: 'ABC123XYZ',
+    driverId: 'DRV004',
+    status: 'Moving',
+    insurance: {
+      provider: 'State Farm',
+      policyNo: 'POL456',
+      expiresAt: '2024-12-31T23:59:59Z',
+    },
+    maintenance: [
+      {
+        date: '2023-10-15T00:00:00Z',
+        type: 'Oil Change',
+        notes: 'Regular service',
+        cost: 75,
+      },
+    ],
+    registrationDocs: [
+      {
+        fileUrl: '#',
+        type: 'Vehicle Registration',
+        expiresAt: '2025-06-30T23:59:59Z',
+      },
+    ],
+    location: { lat: 40.7128, lng: -74.006 },
+  },
+  {
+    id: 'VH005',
+    make: 'Tesla',
+    model: 'Model 3',
+    year: 2023,
+    plateNumber: 'QR 345 ST',
+    chassisNumber: 'DEF456ABC',
+    driverId: 'DRV005',
+    status: 'Idle',
+    insurance: {
+      provider: 'Liberty Mutual',
+      policyNo: 'POL789',
+      expiresAt: '2025-01-20T23:59:59Z',
+    },
+    maintenance: [],
+    registrationDocs: [
+      {
+        fileUrl: '#',
+        type: 'Vehicle Registration',
+        expiresAt: '2025-08-01T23:59:59Z',
+      },
+    ],
+    location: { lat: 37.7749, lng: -122.4194 },
   },
 ];
 
@@ -113,3 +169,5 @@ export const vehicleStatusData = [
   { status: 'idle', count: vehicles.filter(v => v.status === 'Idle').length, fill: 'var(--color-idle)' },
   { status: 'emergency', count: vehicles.filter(v => v.status === 'Emergency').length, fill: 'var(--color-emergency)' },
 ];
+
+    
