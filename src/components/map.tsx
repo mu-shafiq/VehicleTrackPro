@@ -1,6 +1,6 @@
 'use client'
 
-import { TileLayer, Marker, Popup, useMap } from 'react-leaflet'
+import { TileLayer, Marker, Popup, useMap, MapContainer } from 'react-leaflet'
 import { Vehicle } from '@/lib/types'
 import { Icon } from 'leaflet'
 import { useEffect } from 'react'
@@ -54,7 +54,16 @@ interface MapContentProps {
 const MapContent = ({ vehicles, selectedVehicle, center }: MapContentProps) => {
     
   return (
-    <>
+    <MapContainer
+        center={center}
+        zoom={12}
+        scrollWheelZoom={true}
+        style={{
+            height: '100%',
+            width: '100%',
+            backgroundColor: 'hsl(var(--card))',
+        }}
+    >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
         url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
@@ -75,7 +84,7 @@ const MapContent = ({ vehicles, selectedVehicle, center }: MapContentProps) => {
         </Marker>
       ))}
       <MapUpdater center={center} />
-    </>
+    </MapContainer>
   )
 }
 
