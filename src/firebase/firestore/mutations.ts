@@ -2,7 +2,7 @@
 'use client';
 
 import { addDoc, collection, doc, DocumentReference, Firestore, serverTimestamp, updateDoc } from 'firebase/firestore';
-import type { AddEmergencyAlert, EmergencyAlert, Vehicle } from '@/lib/types';
+import type { AddEmergencyAlert, EmergencyAlert, Vehicle, AddDriver } from '@/lib/types';
 import { errorEmitter } from '../error-emitter';
 import { FirestorePermissionError } from '../errors';
 
@@ -100,4 +100,32 @@ export const updateVehicle = (db: Firestore, vehicleId: string, vehicleData: Par
         });
         errorEmitter.emit('permission-error', permissionError);
     });
+};
+
+/**
+ * Adds a new driver to the 'drivers' collection.
+ *
+ * @param db - The Firestore instance.
+ * @param driverData - The data for the new driver.
+ */
+export const addDriver = (db: Firestore, driverData: AddDriver) => {
+  if (!db) {
+    throw new Error('Firestore database instance is not available.');
+  }
+
+  const driversCollection = collection(db, 'drivers');
+
+  const dataWithTimestamp = {
+    ...driverData,
+    createdAt: serverTimestamp()
+  };
+
+  addDoc(driversCollection, dataWithTimestamp).catch(async (serverError) => {
+    const permissionError = new FirestorePermissionError({
+      path: driversCollection.path,
+      operation: 'create',
+      requestResourceData: dataWithTimestamp,
+    });
+    errorEmitter.emit('permission-error', permissionError);
+  });
 };

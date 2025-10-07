@@ -17,7 +17,6 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { drivers } from "@/lib/placeholder-data";
 import { Button } from "@/components/ui/button";
 import {
   Tabs,
@@ -26,14 +25,21 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs";
 import type { Driver } from "@/lib/types";
-import { useState }from "react";
+import { useState, useMemo } from "react";
 import { DriverActions } from "@/components/driver-actions";
-
+import { useFirestore, useCollection } from "@/firebase";
+import { collection } from 'firebase/firestore';
+import { AddDriverForm } from "@/components/add-driver-form";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 export default function DriversPage() {
-  const [allDrivers] = useState<Driver[]>(drivers);
-  const onlineDrivers = allDrivers.filter((d) => d.status === 'Online');
-  const offlineDrivers = allDrivers.filter((d) => d.status === 'Offline');
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const db = useFirestore();
+  const driversCollection = useMemo(() => db ? collection(db, 'drivers') : null, [db]);
+  const { data: allDrivers, loading } = useCollection<Driver>(driversCollection);
+
+  const onlineDrivers = useMemo(() => allDrivers.filter((d) => d.status === 'Online'), [allDrivers]);
+  const offlineDrivers = useMemo(() => allDrivers.filter((d) => d.status === 'Offline'), [allDrivers]);
   
   return (
     <div className="flex flex-col gap-8">
@@ -54,24 +60,46 @@ export default function DriversPage() {
             <TabsTrigger value="offline">Offline</TabsTrigger>
           </TabsList>
           <div className="ml-auto">
-            <Button>Add New Driver</Button>
+            <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+              <DialogTrigger asChild>
+                <Button>Add New Driver</Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-2xl">
+                <DialogHeader>
+                  <DialogTitle>Add New Driver</DialogTitle>
+                  <DialogDescription>
+                    Fill in the details below to register a new driver.
+                  </DialogDescription>
+                </DialogHeader>
+                <AddDriverForm db={db} setOpen={setIsAddDialogOpen} />
+              </DialogContent>
+            </Dialog>
           </div>
         </div>
         <TabsContent value="all">
-          <DriverTable drivers={allDrivers} />
+          <DriverTable drivers={allDrivers} loading={loading} />
         </TabsContent>
         <TabsContent value="online">
-          <DriverTable drivers={onlineDrivers} />
+          <DriverTable drivers={onlineDrivers} loading={loading} />
         </TabsContent>
         <TabsContent value="offline">
-          <DriverTable drivers={offlineDrivers} />
+          <DriverTable drivers={offlineDrivers} loading={loading} />
         </TabsContent>
       </Tabs>
     </div>
   );
 }
 
-function DriverTable({ drivers }: { drivers: Driver[] }) {
+function DriverTable({ drivers, loading }: { drivers: Driver[], loading: boolean }) {
+  if (loading) {
+    return (
+      <Card>
+        <CardContent className="pt-6">
+          <p>Loading drivers...</p>
+        </CardContent>
+      </Card>
+    );
+  }
   return (
     <Card>
       <CardContent className="pt-6">

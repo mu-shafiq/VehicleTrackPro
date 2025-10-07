@@ -36,9 +36,11 @@ export type Driver = {
     avgSpeed: number;
   };
   activeVehicleId?: string;
-  createdAt: string;
+  createdAt?: string | FieldValue;
   status: "Online" | "Offline"; // App-specific status, not in DB model
 };
+
+export type AddDriver = Omit<Driver, 'id'>;
 
 export type Vehicle = {
   id: string;
