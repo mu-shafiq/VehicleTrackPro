@@ -1,4 +1,3 @@
-
 import type { Driver, Vehicle, EmergencyAlert, Report } from "@/lib/types";
 
 export const placeholderImages = {
@@ -54,7 +53,8 @@ export const vehicles: Vehicle[] = [
     status: "Moving", 
     insurance: { provider: "AllState", policyNo: "XYZ123", expiresAt: "2025-01-01" },
     maintenance: [],
-    registrationDocs: []
+    registrationDocs: [],
+    location: { lat: 34.0522, lng: -118.2437 }
   },
   { 
     id: "VH002", 
@@ -67,7 +67,8 @@ export const vehicles: Vehicle[] = [
     status: "Idle",
     insurance: { provider: "Geico", policyNo: "XYZ456", expiresAt: "2025-02-01" },
     maintenance: [],
-    registrationDocs: []
+    registrationDocs: [],
+    location: { lat: 34.06, lng: -118.25 }
   },
   { 
     id: "VH003", 
@@ -80,7 +81,8 @@ export const vehicles: Vehicle[] = [
     status: "Emergency",
     insurance: { provider: "Progressive", policyNo: "XYZ789", expiresAt: "2025-03-01" },
     maintenance: [],
-    registrationDocs: []
+    registrationDocs: [],
+    location: { lat: 34.04, lng: -118.26 }
   },
 ];
 

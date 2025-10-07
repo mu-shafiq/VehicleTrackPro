@@ -66,6 +66,10 @@ export type Vehicle = {
   };
   status: "Moving" | "Idle" | "Emergency"; // App-specific status
   driverId?: string; // App-specific status
+  location: {
+    lat: number;
+    lng: number;
+  }
 };
 
 export type EmergencyAlert = {
