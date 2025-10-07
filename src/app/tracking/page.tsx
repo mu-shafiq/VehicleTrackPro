@@ -1,34 +1,16 @@
-
 'use client';
 
-import dynamic from 'next/dynamic';
 import 'leaflet/dist/leaflet.css';
 import { useMemo, useState } from 'react';
-import type { Vehicle } from '@/lib/types';
+import dynamic from 'next/dynamic';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useFirestore, useCollection } from '@/firebase';
 import { collection } from 'firebase/firestore';
-import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import type { Vehicle } from '@/lib/types';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-
-
-const Map = dynamic(() => import('@/components/map'), {
-  ssr: false,
-  loading: () => <Skeleton className="w-full h-full" />,
-});
+import { MapWrapper } from '@/components/map-wrapper';
 
 export default function TrackingPage() {
   const db = useFirestore();
@@ -38,7 +20,7 @@ export default function TrackingPage() {
   );
   const { data: vehicles, loading: vehiclesLoading } = useCollection<Vehicle>(vehiclesCollection);
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
-  
+
   const getStatusVariant = (status: Vehicle['status']) => {
     switch (status) {
       case 'Moving':
@@ -53,7 +35,7 @@ export default function TrackingPage() {
   };
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-8 h-full">
       <section>
         <h1 className="text-3xl font-bold font-headline tracking-tight">
           Real-time Location Tracking
@@ -108,10 +90,9 @@ export default function TrackingPage() {
           </CardContent>
         </Card>
         <div className="col-span-1 lg:col-span-2 relative overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm">
-            <Map vehicles={vehicles} selectedVehicle={selectedVehicle} />
+           <MapWrapper vehicles={vehicles} selectedVehicle={selectedVehicle} />
         </div>
       </div>
     </div>
   );
 }
-

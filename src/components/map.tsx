@@ -1,7 +1,6 @@
-
 'use client'
 
-import { MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet'
+import { Marker, Popup, TileLayer, useMap } from 'react-leaflet'
 import { Vehicle } from '@/lib/types'
 import { Icon } from 'leaflet'
 import React, { useEffect, useMemo } from 'react'
@@ -27,29 +26,14 @@ const emergencyVehicleIcon = new Icon({
     popupAnchor: [0, -40]
 })
 
-interface MapUpdaterProps {
-    center: { lat: number; lng: number };
+interface MapContentProps {
+  vehicles: Vehicle[];
+  selectedVehicle: Vehicle | null;
 }
 
-function MapUpdater({ center }: MapUpdaterProps) {
+const MapContent = ({ vehicles, selectedVehicle }: MapContentProps) => {
     const map = useMap();
-    useEffect(() => {
-        if(center.lat && center.lng) {
-            map.flyTo(center, 14, {
-                animate: true,
-                duration: 1
-            });
-        }
-    }, [center, map]);
-    return null;
-}
 
-interface MapProps {
-    vehicles: Vehicle[];
-    selectedVehicle: Vehicle | null;
-}
-
-const MapContent = ({ vehicles, selectedVehicle }: MapProps) => {
     const center = useMemo(() => {
       if (selectedVehicle) {
         return {
@@ -65,17 +49,19 @@ const MapContent = ({ vehicles, selectedVehicle }: MapProps) => {
       return { lat: 34.0522, lng: -118.2437 };
     }, [selectedVehicle, vehicles]);
 
+
+    useEffect(() => {
+        if(center.lat && center.lng) {
+            map.flyTo(center, selectedVehicle ? 14 : 12, {
+                animate: true,
+                duration: 1
+            });
+        }
+    }, [center, map, selectedVehicle]);
+
+    
     return (
-        <MapContainer
-            center={center}
-            zoom={12}
-            scrollWheelZoom={true}
-            style={{
-                height: '100%',
-                width: '100%',
-                backgroundColor: 'hsl(var(--card))',
-            }}
-        >
+        <>
             <TileLayer
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
                 url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
@@ -95,8 +81,7 @@ const MapContent = ({ vehicles, selectedVehicle }: MapProps) => {
                 </Popup>
                 </Marker>
             ))}
-            <MapUpdater center={center} />
-        </MapContainer>
+        </>
     )
 }
 
