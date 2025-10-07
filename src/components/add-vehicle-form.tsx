@@ -97,11 +97,10 @@ export function AddVehicleForm({ db, setOpen, vehicle }: AddVehicleFormProps) {
 
     try {
         if (isEditMode) {
-          // This would be an update operation
-          // await updateVehicle(db, vehicle.id, vehicleData);
+          await updateVehicle(db, vehicle.id, vehicleData);
            toast({
             title: "Vehicle Updated",
-            description: `${vehicleData.make} ${vehicleData.model} has been successfully updated. (Simulated)`,
+            description: `${vehicleData.make} ${vehicleData.model} has been successfully updated.`,
         });
         } else {
             const newVehicle = {
