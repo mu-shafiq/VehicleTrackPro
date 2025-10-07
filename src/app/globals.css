@@ -83,6 +83,9 @@
   body {
     @apply bg-background text-foreground font-body;
   }
+  html {
+    @apply scroll-smooth;
+  }
 }
 
 .leaflet-container {

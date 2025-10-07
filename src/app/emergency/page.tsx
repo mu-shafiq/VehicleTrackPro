@@ -1,3 +1,4 @@
+
 // Using a client component to manage state of alerts
 "use client";
 
@@ -20,13 +21,14 @@ import { collection, doc } from "firebase/firestore";
 import { AddEmergencyAlertForm } from "@/components/add-emergency-alert-form";
 import { updateEmergencyAlert } from "@/firebase/firestore/mutations";
 import { useToast } from "@/hooks/use-toast";
+import { emergencyAlerts as placeholderAlerts } from "@/lib/placeholder-data";
 
 export default function EmergencyPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { toast } = useToast();
   const db = useFirestore();
-  const alertsCollection = db ? collection(db, "emergencyAlerts") : null;
-  const { data: alerts, loading } = useCollection<EmergencyAlert>(alertsCollection);
+  // Using placeholder data for now
+  const { data: alerts, loading } = { data: placeholderAlerts, loading: false };
 
   const handleAnalysisComplete = (alertId: string, analysis: EmergencyAlert['analysis']) => {
     if (!db) {
@@ -39,6 +41,13 @@ export default function EmergencyPage() {
     }
     const alertRef = doc(db, "emergencyAlerts", alertId);
     updateEmergencyAlert(alertRef, { analysis, status: 'Analyzing' });
+    
+    // This is a placeholder for updating local state.
+    const index = alerts.findIndex(a => a.id === alertId);
+    if(index !== -1) {
+      alerts[index].analysis = analysis;
+      alerts[index].status = 'Analyzing';
+    }
   };
   
   const getPriorityVariant = (priority: 'high' | 'medium' | 'low') => {
@@ -82,7 +91,7 @@ export default function EmergencyPage() {
       {!loading && (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {alerts.map((alert) => (
-            <Card key={alert.id} className={alert.status === 'New' ? 'border-primary' : ''}>
+            <Card key={alert.id} id={alert.id} className={`scroll-mt-20 target:animate-highlight ${alert.status === 'New' ? 'border-primary' : ''}`}>
               <CardHeader>
                 <div className="flex justify-between items-start">
                     <div>

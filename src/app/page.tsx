@@ -190,7 +190,7 @@ export default function DashboardPage() {
                     </TableCell>
                     <TableCell className="text-right">
                       <Button asChild variant="ghost" size="sm">
-                        <Link href="/emergency">View</Link>
+                        <Link href={`/emergency#${alert.id}`}>View</Link>
                       </Button>
                     </TableCell>
                   </TableRow>

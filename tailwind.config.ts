@@ -1,3 +1,4 @@
+
 import type {Config} from 'tailwindcss';
 
 export default {
@@ -88,10 +89,15 @@ export default {
             height: '0',
           },
         },
+        'highlight': {
+          '0%': { 'background-color': 'hsl(var(--primary) / 0.2)', 'box-shadow': '0 0 0 2px hsl(var(--primary))' },
+          '100%': { 'background-color': 'transparent', 'box-shadow': 'none' },
+        }
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        'highlight': 'highlight 1.5s ease-out',
       },
     },
   },
