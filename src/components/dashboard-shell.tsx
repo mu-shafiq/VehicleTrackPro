@@ -25,8 +25,6 @@ import {
   Settings,
 } from "lucide-react";
 import { AppHeader } from "@/components/header";
-import { cn } from "@/lib/utils";
-import Image from "next/image";
 
 const menuItems = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
