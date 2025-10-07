@@ -1,3 +1,4 @@
+import { FieldValue } from "firebase/firestore";
 
 export type UserRole = "driver" | "manager" | "admin";
 
@@ -84,7 +85,11 @@ export type EmergencyAlert = {
     suggestedActions: string;
     reasoning: string;
   };
+  createdAt?: FieldValue;
 };
+
+export type AddEmergencyAlert = Omit<EmergencyAlert, 'id'>;
+
 
 export type Report = {
   id: string;
