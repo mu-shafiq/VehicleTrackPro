@@ -12,6 +12,7 @@ const pageTitles: { [key: string]: string } = {
   "/tracking": "Real-time Location Tracking",
   "/reports": "Report Generation",
   "/emergency": "Emergency Alerts",
+  "/settings": "Settings",
 };
 
 export function AppHeader() {

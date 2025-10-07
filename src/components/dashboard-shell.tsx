@@ -73,8 +73,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <SidebarFooter>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Settings" asChild>
-                <Link href="#">
+              <SidebarMenuButton
+                tooltip="Settings"
+                asChild
+                isActive={pathname === '/settings'}
+              >
+                <Link href="/settings">
                   <Settings />
                   <span>Settings</span>
                 </Link>
